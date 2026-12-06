@@ -18,40 +18,65 @@
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
   header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
-  .header-inner { width: 100%; max-width: 560px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .header-inner { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 560px; margin: 0 auto; }
   header h1 { margin: 0; font-size: 18px; }
   .btn { background: var(--accent); color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
-  .btn-sm { padding: 5px 9px; font-size: 12px; }
-  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-danger { background: var(--danger); }
   .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
-  main { flex: 1; overflow-y: auto; padding: 12px; padding-bottom: 84px; }
-  .container { width: 100%; max-width: 560px; margin: 0 auto; }
-  nav { display: flex; background: var(--card); border-top: 1px solid var(--border); position: fixed; bottom: 0; width: 100%; height: 62px; justify-content: center; }
-  .nav-inner { width: 100%; max-width: 560px; display: flex; height: 100%; }
+  main { flex: 1; overflow-y: auto; padding: 12px; padding-bottom: 85px; }
+  .container { max-width: 560px; margin: 0 auto; width: 100%; }
+  nav { display: flex; background: var(--card); border-top: 1px solid var(--border); position: fixed; bottom: 0; width: 100%; height: 60px; justify-content: center; }
+  .nav-inner { display: flex; width: 100%; max-width: 560px; }
   nav button { flex: 1; background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
   nav button.active { color: var(--accent); }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .groc-card { display: grid; grid-template-columns: 22px 1fr 125px; align-items: center; gap: 10px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .card-body { flex: 1; min-width: 0; cursor: pointer; }
+  .card-title { font-weight: 600; font-size: 15px; word-break: break-word; }
+  .stack-line { margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .notes-white { margin-top: 6px; font-size: 13px; color: #ffffff; white-space: pre-wrap; word-break: break-word; }
+  .ts-text { margin-top: 4px; font-size: 11px; color: var(--muted); }
+  .due-white { font-size: 13px; color: #ffffff; font-weight: 600; }
+
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; letter-spacing: 0.2px; }
+
+  /* To Do Priorities */
+  .prio-now { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+  .prio-vhigh { background: rgba(249, 115, 22, 0.25); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.5); }
+  .prio-high { background: rgba(234, 179, 8, 0.25); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.5); }
+  .prio-med { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); }
+  .prio-low { background: rgba(148, 163, 184, 0.22); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.45); }
+
+  /* Maintenance Due Status */
+  .maint-red { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+  .maint-yellow { background: rgba(234, 179, 8, 0.25); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.5); }
+  .maint-green { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); }
+
+  /* Inside / Outside */
+  .type-inside { background: rgba(59, 130, 246, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.5); }
+  .type-outside { background: rgba(217, 70, 239, 0.25); color: #f5d0fe; border: 1px solid rgba(217, 70, 239, 0.5); }
+
+  /* Groceries */
+  .groc-row { display: grid; grid-template-columns: 24px 1fr 125px; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
   .groc-unchecked { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); }
   .groc-checked { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); }
-  .groc-checked .groc-title { text-decoration: line-through; color: var(--muted); }
-  .full-editor { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column; }
-  .editor-body { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 560px; margin: 0 auto; padding: 14px; gap: 10px; overflow-y: auto; }
-  .full-editor textarea { flex: 1; width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 16px; line-height: 1.5; resize: none; outline: none; }
-  .full-editor textarea.borderless { background: var(--bg); border: none; padding: 4px 0; }
-  input[type="text"], select, textarea.box { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 15px; margin-bottom: 8px; }
-  .badge { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 700; letter-spacing: 0.2px; }
-  .badge-red { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.55); }
-  .badge-yellow { background: rgba(234, 179, 8, 0.25); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.55); }
-  .badge-green { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55); }
-  .badge-now { background: rgba(59, 130, 246, 0.28); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.6); }
-  .badge-default { background: #262b36; color: #cbd5e1; border: 1px solid #374151; }
+  .groc-checked .groc-name { text-decoration: line-through; opacity: 0.75; }
+  .groc-cat-col { display: flex; justify-content: flex-start; }
   .row-check { width: 20px; height: 20px; margin: 0; accent-color: var(--ok); cursor: pointer; }
+
+  /* Full Screen Editors (No Cramped Boxes) */
+  .full-editor { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column; }
+  .editor-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .editor-bar-inner { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; max-width: 560px; margin: 0 auto; }
+  .editor-meta { display: flex; gap: 8px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); max-width: 560px; width: 100%; margin: 0 auto; flex-wrap: wrap; }
+  .editor-meta-wrap { background: var(--card); border-bottom: 1px solid var(--border); width: 100%; }
+  .clean-select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-weight: 600; }
+  .clean-title-input { width: 100%; background: var(--bg); color: var(--text); border: none; border-bottom: 1px solid var(--border); padding: 14px 16px; font-size: 18px; font-weight: 700; outline: none; max-width: 560px; margin: 0 auto; display: block; }
+  .full-textarea { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; background: var(--bg); color: #ffffff; border: none; padding: 16px; font-size: 16px; line-height: 1.55; resize: none; outline: none; display: block; }
+
+  .section-hdr { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px; }
   .status-bar { font-size: 11px; color: var(--muted); }
-  .section-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 12px 0 6px 2px; }
-  .note-preview { font-size: 13px; color: #ffffff; margin-top: 5px; white-space: pre-wrap; }
-  .meta-line { margin-top: 5px; font-size: 12px; color: var(--muted); }
-  label.field-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
 </style>
 </head>
 <body>
@@ -62,8 +87,8 @@
       <h1 id="viewTitle">Quick Notes</h1>
       <div class="status-bar" id="syncStatus">Loading...</div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <button class="btn btn-sm" id="newBtn" onclick="addNewItem()">+ New</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sm" onclick="addNewItem()">+ New</button>
     </div>
   </div>
 </header>
@@ -85,103 +110,102 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxKg_OS8nXaTWoPpePmUvuv
 let currentTab = "QuickNotes";
 let saveTimer = null;
 
-let db = JSON.parse(localStorage.getItem("lifeAppDB_v7") || 'null') || {
-  QuickNotes: [],
-  NotesCapture: [],
-  ToDo: [],
-  Maintenance: [],
-  Groceries: [],
-  NewCaptures: [],
-  initialized: false,
-  dirty: { QuickNotes: false, ToDo: false, Groceries: false }
-};
+let db = JSON.parse(localStorage.getItem("lifeAppDB_v8") || '{"QuickNotes":[],"NotesCapture":[],"ToDo":[],"Maintenance":[],"Groceries":[]}');
 
-// High-contrast, distinct pill colors (avoiding red/green clashes)
-const DISTINCT_PILLS = [
-  { bg: "#1e3a8a", fg: "#93c5fd", bd: "#3b82f6" }, // Cobalt Blue
-  { bg: "#581c87", fg: "#e9d5ff", bd: "#a855f7" }, // Royal Purple
-  { bg: "#78350f", fg: "#fde047", bd: "#eab308" }, // Bright Amber/Gold
-  { bg: "#164e63", fg: "#67e8f9", bd: "#06b6d4" }, // Electric Cyan
-  { bg: "#831843", fg: "#fbcfe8", bd: "#ec4899" }, // Hot Magenta/Pink
-  { bg: "#312e81", fg: "#c7d2fe", bd: "#6366f1" }, // Deep Indigo
-  { bg: "#7c2d12", fg: "#fdba74", bd: "#f97316" }, // Vivid Tangerine
-  { bg: "#365314", fg: "#d9f99d", bd: "#84cc16" }, // Bright Lime
-  { bg: "#134e4a", fg: "#99f6e4", bd: "#14b8a6" }, // Bright Teal
-  { bg: "#701a75", fg: "#f5d0fe", bd: "#d946ef" }, // Orchid
-  { bg: "#1e293b", fg: "#f8fafc", bd: "#94a3b8" }, // Crisp Slate White
-  { bg: "#4c1d95", fg: "#ddd6fe", bd: "#8b5cf6" }  // Violet
+const DISTINCT_PALETTE = [
+  { bg: "rgba(59, 130, 246, 0.25)", fg: "#93c5fd", bd: "rgba(59, 130, 246, 0.55)" },
+  { bg: "rgba(168, 85, 247, 0.25)", fg: "#d8b4fe", bd: "rgba(168, 85, 247, 0.55)" },
+  { bg: "rgba(245, 158, 11, 0.25)", fg: "#fcd34d", bd: "rgba(245, 158, 11, 0.55)" },
+  { bg: "rgba(6, 182, 212, 0.25)",  fg: "#67e8f9", bd: "rgba(6, 182, 212, 0.55)" },
+  { bg: "rgba(236, 72, 153, 0.25)", fg: "#f9a8d4", bd: "rgba(236, 72, 153, 0.55)" },
+  { bg: "rgba(99, 102, 241, 0.25)", fg: "#a5b4fc", bd: "rgba(99, 102, 241, 0.55)" },
+  { bg: "rgba(249, 115, 22, 0.25)", fg: "#fdba74", bd: "rgba(249, 115, 22, 0.55)" },
+  { bg: "rgba(132, 204, 22, 0.25)", fg: "#bef264", bd: "rgba(132, 204, 22, 0.55)" },
+  { bg: "rgba(20, 184, 166, 0.25)", fg: "#5eead4", bd: "rgba(20, 184, 166, 0.55)" },
+  { bg: "rgba(217, 70, 239, 0.25)", fg: "#f5d0fe", bd: "rgba(217, 70, 239, 0.55)" },
+  { bg: "rgba(14, 165, 233, 0.25)", fg: "#7dd3fc", bd: "rgba(14, 165, 233, 0.55)" },
+  { bg: "rgba(244, 63, 94, 0.25)",  fg: "#fda4af", bd: "rgba(244, 63, 94, 0.55)" }
 ];
 
-const FIXED_MAP = {
-  "notes": 0,
-  "watchlist": 1,
-  "wishlist": 2,
-  "restaurants": 3,
-  "meals": 4,
-  "fun": 5,
-  "gaming": 6,
-  "music": 7,
-  "research": 8,
-  "inside": 0,
-  "outside": 6
+const FIXED_DEST_COLORS = {
+  "Notes": 0, "Watchlist": 1, "Wishlist": 2, "Restaurants": 3, "Meals": 4,
+  "Fun": 5, "Gaming": 6, "Music": 7, "Research": 8
 };
 
-let dynamicColorRegistry = {};
+let categoryColorMap = {};
 
-function getDistinctPillStyle(label) {
-  const clean = String(label || "").trim();
-  if (!clean) return "";
-  const key = clean.toLowerCase();
-  let idx;
-  if (FIXED_MAP[key] !== undefined) {
-    idx = FIXED_MAP[key];
-  } else {
-    if (dynamicColorRegistry[key] === undefined) {
-      const usedCount = Object.keys(dynamicColorRegistry).length;
-      dynamicColorRegistry[key] = usedCount % DISTINCT_PILLS.length;
-    }
-    idx = dynamicColorRegistry[key];
-  }
-  const p = DISTINCT_PILLS[idx];
+function buildCategoryColors() {
+  const cats = [...new Set(db.Groceries.map(r => String(r[2] || "").trim()).filter(Boolean))].sort();
+  categoryColorMap = {};
+  cats.forEach((cat, idx) => {
+    categoryColorMap[cat] = DISTINCT_PALETTE[idx % DISTINCT_PALETTE.length];
+  });
+}
+
+function getDestStyle(dest) {
+  const d = String(dest || "Notes").trim();
+  const idx = FIXED_DEST_COLORS[d] !== undefined ? FIXED_DEST_COLORS[d] : (d.length % DISTINCT_PALETTE.length);
+  const p = DISTINCT_PALETTE[idx];
+  return `background:${p.bg};color:${p.fg};border:1px solid ${p.bd};`;
+}
+
+function getCatStyle(cat) {
+  const c = String(cat || "").trim();
+  const p = categoryColorMap[c] || DISTINCT_PALETTE[0];
   return `background:${p.bg};color:${p.fg};border:1px solid ${p.bd};`;
 }
 
 function nowStamp() {
   const d = new Date();
-  return d.toLocaleDateString([], { month: "numeric", day: "numeric", year: "2-digit" }) + " " +
-         d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  const yy = String(d.getFullYear()).slice(-2);
+  let hr = d.getHours();
+  const ampm = hr >= 12 ? "PM" : "AM";
+  hr = hr % 12 || 12;
+  const min = String(d.getMinutes()).padStart(2, "0");
+  return `${mm}/${dd}/${yy} ${hr}:${min} ${ampm}`;
 }
 
-function queueAutoSync(section) {
-  if (section && db.dirty) db.dirty[section] = true;
-  localStorage.setItem("lifeAppDB_v7", JSON.stringify(db));
-  document.getElementById("syncStatus").textContent = "Saving...";
+function formatDisplayTs(raw) {
+  if (!raw) return "";
+  const s = String(raw).trim();
+  const dt = new Date(s);
+  if (!isNaN(dt.getTime()) && s.length > 8) {
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    const yy = String(dt.getFullYear()).slice(-2);
+    let hr = dt.getHours();
+    const ampm = hr >= 12 ? "PM" : "AM";
+    hr = hr % 12 || 12;
+    const min = String(dt.getMinutes()).padStart(2, "0");
+    return `${mm}/${dd}/${yy} ${hr}:${min} ${ampm}`;
+  }
+  return s;
+}
+
+function queueAutoSync(flags) {
+  localStorage.setItem("lifeAppDB_v8", JSON.stringify(db));
+  const st = document.getElementById("syncStatus");
+  st.textContent = "Saving...";
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => pushChanges(), 1000);
+  saveTimer = setTimeout(() => pushChanges(flags), 1000);
 }
 
-async function pushChanges(extraPayload = {}) {
-  if (!db.initialized && !extraPayload.completeMaintItem) return;
+async function pushChanges(flags) {
   const st = document.getElementById("syncStatus");
   try {
-    const payload = {
-      action: "syncPhone",
-      QuickNotes: db.dirty.QuickNotes ? db.QuickNotes : null,
-      ToDo: db.dirty.ToDo ? db.ToDo : null,
-      Groceries: db.dirty.Groceries ? db.Groceries : null,
-      NewCaptures: db.NewCaptures.length ? db.NewCaptures : null,
-      ...extraPayload
-    };
-    const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
-    const data = await res.json();
-    if (data && data.status === "OK") {
-      db.dirty = { QuickNotes: false, ToDo: false, Groceries: false };
-      db.NewCaptures = [];
-      localStorage.setItem("lifeAppDB_v7", JSON.stringify(db));
-      st.textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    }
+    const payload = { action: "syncPhone" };
+    if (flags.QuickNotes) payload.QuickNotes = db.QuickNotes;
+    if (flags.NotesCapture) payload.NotesCapture = db.NotesCapture;
+    if (flags.ToDo) payload.ToDo = db.ToDo;
+    if (flags.Groceries) payload.Groceries = db.Groceries;
+    if (flags.completeMaintItem) payload.completeMaintItem = flags.completeMaintItem;
+
+    await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+    st.textContent = "Synced " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } catch (e) {
-    st.textContent = "Offline (Saved on device)";
+    st.textContent = "Offline (Saved locally)";
   }
 }
 
@@ -189,31 +213,24 @@ async function loadFromSheet() {
   const st = document.getElementById("syncStatus");
   st.textContent = "Syncing...";
   try {
-    const res = await fetch(API_URL + "?action=loadAll");
+    const res = await fetch(API_URL + "?action=loadAll&t=" + Date.now());
     const fresh = await res.json();
-    if (fresh && Array.isArray(fresh.ToDo)) {
-      // Normalize QuickNotes to 3 columns [ID, TIMESTAMP, TEXT]
-      const normQN = (fresh.QuickNotes || []).map(r => {
+    if (fresh && typeof fresh === "object") {
+      db.QuickNotes = (fresh.QuickNotes || []).map(r => {
         if (r.length >= 3) return [r[0], r[1], r[2]];
-        if (r.length === 2) return [r[0], "", r[1]];
-        return [Math.random().toString(36).slice(2, 10), "", r[0] || ""];
+        return [r[0], "", r[1] || ""];
       });
-      db.QuickNotes = normQN;
       db.NotesCapture = fresh.NotesCapture || [];
       db.ToDo = fresh.ToDo || [];
       db.Maintenance = fresh.Maintenance || [];
-      db.Groceries = (fresh.Groceries || []).filter(r => {
-        const item = String(r[1] || r[0] || "").trim();
-        return item !== "" && !item.includes("CLEAR ALL CHECKMARKS");
-      });
-      db.initialized = true;
-      db.dirty = { QuickNotes: false, ToDo: false, Groceries: false };
-      localStorage.setItem("lifeAppDB_v7", JSON.stringify(db));
-      st.textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      db.Groceries = (fresh.Groceries || []).filter(r => String(r[1] || "").trim() !== "[ CLEAR ALL CHECKMARKS ]");
+      localStorage.setItem("lifeAppDB_v8", JSON.stringify(db));
+      st.textContent = "Synced " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       render();
     }
   } catch (e) {
-    st.textContent = db.initialized ? "Offline Mode" : "Offline (Connect once to load)";
+    st.textContent = "Offline Mode";
+    render();
   }
 }
 
@@ -223,31 +240,43 @@ function switchTab(tab, el) {
   if (el) el.classList.add("active");
   const titles = { QuickNotes: "Quick Notes", Capture: "Notes Capture", ToDo: "To Do", Maintenance: "Maintenance", Groceries: "Groceries" };
   document.getElementById("viewTitle").textContent = titles[tab];
-  document.getElementById("newBtn").style.display = (tab === "Maintenance" || tab === "Capture") ? "none" : "inline-block";
   render();
 }
 
-function getMaintBadgeClass(statusText, dueText) {
-  const s = String(statusText || "").toLowerCase();
-  if (s.includes("overdue") || s === "today") return "badge-red";
+function getPriorityClass(status) {
+  const s = String(status || "").trim().toLowerCase();
+  if (s === "now") return "prio-now";
+  if (s === "very high") return "prio-vhigh";
+  if (s === "high") return "prio-high";
+  if (s === "medium") return "prio-med";
+  return "prio-low";
+}
+
+function getTypeClass(typeVal) {
+  const t = String(typeVal || "").trim().toLowerCase();
+  return t === "outside" ? "type-outside" : "type-inside";
+}
+
+function getMaintStatusClass(statusStr, dueStr) {
+  const s = String(statusStr || "").toLowerCase();
+  if (s.includes("overdue") || s === "today") return "maint-red";
   const m = s.match(/(-?\d+)/);
   if (m) {
-    const num = parseInt(m[1], 10);
-    if (num <= 0) return "badge-red";
-    if (num <= 30) return "badge-yellow";
-    return "badge-green";
+    const days = parseInt(m[1], 10);
+    if (days <= 0) return "maint-red";
+    if (days <= 30) return "maint-yellow";
+    return "maint-green";
   }
-  if (dueText) {
-    const d = new Date(dueText);
+  if (dueStr) {
+    const d = new Date(dueStr);
     if (!isNaN(d.getTime())) {
-      const today = new Date(); today.setHours(0,0,0,0);
-      const diff = Math.round((d - today) / 86400000);
-      if (diff <= 0) return "badge-red";
-      if (diff <= 30) return "badge-yellow";
-      return "badge-green";
+      const diff = Math.round((d - new Date()) / 86400000);
+      if (diff <= 0) return "maint-red";
+      if (diff <= 30) return "maint-yellow";
+      return "maint-green";
     }
   }
-  return "badge-default";
+  return "maint-green";
 }
 
 function render() {
@@ -255,361 +284,356 @@ function render() {
   c.innerHTML = "";
 
   if (currentTab === "QuickNotes") {
-    if (!db.QuickNotes.length) c.innerHTML = '<p style="color:var(--muted)">No notes yet. Tap + New.</p>';
+    if (!db.QuickNotes.length) {
+      c.innerHTML = '<p style="color:var(--muted)">No quick notes yet. Tap + New.</p>';
+      return;
+    }
     db.QuickNotes.forEach((row, idx) => {
-      const ts = row[1] || "";
-      const body = row[2] || "";
-      const firstLine = (body || "Empty note").split("\n")[0].slice(0, 55);
+      const ts = formatDisplayTs(row[1]);
+      const bodyText = String(row[2] || "").trim();
+      const firstLine = (bodyText || "Empty note").split("
+")[0].slice(0, 65);
       const div = document.createElement("div");
       div.className = "card";
       div.innerHTML =
-        '<div style="flex:1;cursor:pointer;" onclick="openNoteEditor(' + idx + ')">' +
-          '<div style="font-weight:600;">' + escapeHtml(firstLine) + '</div>' +
-          (ts ? '<div style="font-size:11px;color:var(--muted);margin-top:4px;">' + escapeHtml(ts) + '</div>' : '') +
-        '</div>' +
-        '<button class="btn btn-danger btn-sm" onclick="deleteNote(' + idx + ')">✕</button>';
+        `<div class="card-body" onclick="openQuickNoteEditor(${idx})">
+          <div class="card-title">${escapeHtml(firstLine)}</div>
+          ${ts ? `<div class="ts-text">${escapeHtml(ts)}</div>` : ""}
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteQuickNote(${idx})">✕</button>`;
       c.appendChild(div);
     });
   }
 
   else if (currentTab === "Capture") {
-    const dests = ["Notes", "Watchlist", "Wishlist", "Restaurants", "Meals", "Fun", "Gaming", "Music", "Research"];
-    c.innerHTML =
-      '<select id="capDest">' + dests.map(d => '<option>' + d + '</option>').join('') + '</select>' +
-      '<textarea class="box" id="capText" rows="4" placeholder="Type link or note for Excel..."></textarea>' +
-      '<button class="btn" style="width:100%;" onclick="saveCapture()">Save to Capture</button>' +
-      '<div class="section-label">Captured Items (Tap to Edit)</div>';
-
-    const allCaps = [
-      ...db.NewCaptures.map((r, i) => ({ r, isNew: true, idx: i })),
-      ...db.NotesCapture.map((r, i) => ({ r, isNew: false, idx: i }))
-    ];
-    if (!allCaps.length) c.innerHTML += '<p style="color:var(--muted);font-size:13px;">No captured items waiting.</p>';
-
-    allCaps.forEach(({ r, isNew, idx }) => {
+    if (!db.NotesCapture.length) {
+      c.innerHTML = '<p style="color:var(--muted)">No captured notes yet. Tap + New.</p>';
+      return;
+    }
+    db.NotesCapture.forEach((r, idx) => {
       const dest = r[2] || "Notes";
-      const pillStyle = getDistinctPillStyle(dest);
+      const ts = formatDisplayTs(r[1]);
+      const noteText = r[3] || "";
       const div = document.createElement("div");
       div.className = "card";
       div.innerHTML =
-        '<div style="flex:1;cursor:pointer;" onclick="openCaptureEditor(' + isNew + ', ' + idx + ')">' +
-          '<span class="badge" style="' + pillStyle + '">' + escapeHtml(dest) + '</span>' +
-          '<div style="margin-top:6px;font-size:14px;word-break:break-word;">' + escapeHtml(r[3] || "") + '</div>' +
-        '</div>' +
-        '<button class="btn btn-danger btn-sm" onclick="deleteCaptureItem(' + isNew + ', ' + idx + ')">✕</button>';
+        `<div class="card-body" onclick="openCaptureEditor(${idx})">
+          <span class="pill" style="${getDestStyle(dest)}">${escapeHtml(dest)}</span>
+          ${ts ? `<div class="ts-text">${escapeHtml(ts)}</div>` : ""}
+          <div style="margin-top:6px;font-size:14px;color:#ffffff;word-break:break-word;">${escapeHtml(noteText)}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteCapture(${idx})">✕</button>`;
       c.appendChild(div);
     });
   }
 
   else if (currentTab === "ToDo") {
-    // Columns: 0=ITEM, 1=TYPE, 2=STATUS, 3=UPDATE, 4=NOTES
-    if (!db.ToDo.length) c.innerHTML = '<p style="color:var(--muted)">No To Do items.</p>';
+    if (!db.ToDo.length) {
+      c.innerHTML = '<p style="color:var(--muted)">No To Do items. Tap + New.</p>';
+      return;
+    }
     db.ToDo.forEach((row, idx) => {
       const item = row[0] || "";
-      const type = row[1] || "";
+      const typeVal = row[1] || "";
       const status = row[2] || "";
-      const note = row[4] || "";
-      const statusClass = status === "Now" ? "badge-now" : (status === "Very High" ? "badge-red" : "badge-default");
-      const typePillStyle = getDistinctPillStyle(type);
-
+      const notes = row[4] || "";
       const div = document.createElement("div");
       div.className = "card";
       div.innerHTML =
-        '<div style="flex:1;cursor:pointer;" onclick="openToDoEditor(' + idx + ')">' +
-          '<div style="font-weight:600;font-size:15px;">' + escapeHtml(item) + '</div>' +
-          (status ? '<div style="margin-top:5px;"><span class="badge ' + statusClass + '">' + escapeHtml(status) + '</span></div>' : '') +
-          (type ? '<div style="margin-top:5px;"><span class="badge" style="' + typePillStyle + '">' + escapeHtml(type) + '</span></div>' : '') +
-          (note ? '<div class="note-preview">' + escapeHtml(note) + '</div>' : '') +
-        '</div>' +
-        '<button class="btn btn-sm" style="background:var(--ok);" onclick="completeToDo(' + idx + ')">✓</button>';
+        `<div class="card-body" onclick="openToDoEditor(${idx})">
+          <div class="card-title">${escapeHtml(item)}</div>
+          ${status ? `<div class="stack-line"><span class="pill ${getPriorityClass(status)}">${escapeHtml(status)}</span></div>` : ""}
+          ${typeVal ? `<div class="stack-line"><span class="pill ${getTypeClass(typeVal)}">${escapeHtml(typeVal)}</span></div>` : ""}
+          ${notes ? `<div class="notes-white">${escapeHtml(notes)}</div>` : ""}
+        </div>
+        <button class="btn btn-sm" style="background:var(--ok);" onclick="completeToDo(${idx})">✓</button>`;
       c.appendChild(div);
     });
   }
 
   else if (currentTab === "Maintenance") {
-    // Columns: 0=ITEM, 1=TYPE, 2=STATUS, 3=DUE, 4=LAST, 5=INTERVAL, 6=UPDATE, 7=NOTES
-    if (!db.Maintenance.length) c.innerHTML = '<p style="color:var(--muted)">No Maintenance items.</p>';
+    if (!db.Maintenance.length) {
+      c.innerHTML = '<p style="color:var(--muted)">No Maintenance items.</p>';
+      return;
+    }
     db.Maintenance.forEach((row, idx) => {
       const item = row[0] || "";
-      const type = row[1] || "";
+      const typeVal = row[1] || "";
       const status = row[2] || "";
       const due = row[3] || "";
-      const note = row[7] || "";
-      const bClass = getMaintBadgeClass(status, due);
-      const typePillStyle = getDistinctPillStyle(type);
+      const notes = row[7] || "";
+      const mClass = getMaintStatusClass(status, due);
 
       const div = document.createElement("div");
       div.className = "card";
       div.innerHTML =
-        '<div style="flex:1;">' +
-          '<div style="font-weight:600;font-size:15px;">' + escapeHtml(item) + '</div>' +
-          (status ? '<div style="margin-top:5px;"><span class="badge ' + bClass + '">' + escapeHtml(status) + '</span></div>' : '') +
-          (due ? '<div class="meta-line">Due: ' + escapeHtml(due) + '</div>' : '') +
-          (type ? '<div style="margin-top:5px;"><span class="badge" style="' + typePillStyle + '">' + escapeHtml(type) + '</span></div>' : '') +
-          (note ? '<div class="note-preview">' + escapeHtml(note) + '</div>' : '') +
-        '</div>' +
-        '<button class="btn btn-sm" style="background:var(--ok);" onclick="completeMaint(' + idx + ')">✓</button>';
+        `<div class="card-body" style="cursor:default;">
+          <div class="card-title">${escapeHtml(item)}</div>
+          ${(status || due) ? `
+            <div class="stack-line">
+              ${status ? `<span class="pill ${mClass}">${escapeHtml(status)}</span>` : ""}
+              ${due ? `<span class="due-white">Due: ${escapeHtml(due)}</span>` : ""}
+            </div>` : ""}
+          ${typeVal ? `<div class="stack-line"><span class="pill ${getTypeClass(typeVal)}">${escapeHtml(typeVal)}</span></div>` : ""}
+          ${notes ? `<div class="notes-white">${escapeHtml(notes)}</div>` : ""}
+        </div>
+        <button class="btn btn-sm" style="background:var(--ok);" onclick="completeMaint(${idx})">✓</button>`;
       c.appendChild(div);
     });
   }
 
   else if (currentTab === "Groceries") {
-    // Pre-register all categories first so every distinct category gets its own distinct color
-    const uniqueCats = [...new Set(db.Groceries.map(r => String(r[2] || "").trim()).filter(Boolean))].sort();
-    uniqueCats.forEach(cat => getDistinctPillStyle(cat));
-
+    buildCategoryColors();
     const topBar = document.createElement("div");
-    topBar.style.cssText = "margin-bottom:10px;";
+    topBar.style.cssText = "margin-bottom:12px;";
     topBar.innerHTML = '<button class="btn" style="width:100%;" onclick="clearAllGroceries()">↻ Clear All Checkmarks</button>';
     c.appendChild(topBar);
 
-    const mapped = db.Groceries.map((r, i) => ({
-      checked: String(r[0]).toUpperCase() === "TRUE",
-      item: String(r[1] || "").trim(),
-      cat: String(r[2] || "").trim(),
-      i
-    }));
+    const valid = db.Groceries
+      .map((r, i) => ({ r, i }))
+      .filter(({ r }) => String(r[1] || "").trim() !== "" && String(r[1] || "").trim() !== "[ CLEAR ALL CHECKMARKS ]");
 
-    const inCart = mapped.filter(x => x.checked).sort((a, b) => a.cat.localeCompare(b.cat) || a.item.localeCompare(b.item));
-    const toBuy = mapped.filter(x => !x.checked).sort((a, b) => a.cat.localeCompare(b.cat) || a.item.localeCompare(b.item));
+    const checkedList = valid
+      .filter(({ r }) => String(r[0]).toUpperCase() === "TRUE")
+      .sort((a, b) => String(a.r[2] || "").localeCompare(String(b.r[2] || "")) || String(a.r[1] || "").localeCompare(String(b.r[1] || "")));
 
-    if (inCart.length) {
-      const lbl = document.createElement("div");
-      lbl.className = "section-label";
-      lbl.textContent = "In Cart (" + inCart.length + ")";
-      c.appendChild(lbl);
-      inCart.forEach(x => c.appendChild(buildGroceryRow(x)));
+    const uncheckedList = valid
+      .filter(({ r }) => String(r[0]).toUpperCase() !== "TRUE")
+      .sort((a, b) => String(a.r[2] || "").localeCompare(String(b.r[2] || "")) || String(a.r[1] || "").localeCompare(String(b.r[1] || "")));
+
+    if (checkedList.length) {
+      const h1 = document.createElement("div");
+      h1.className = "section-hdr";
+      h1.textContent = `In Cart (${checkedList.length})`;
+      c.appendChild(h1);
+      checkedList.forEach(item => c.appendChild(buildGroceryRow(item.r, item.i, true)));
     }
 
-    const lbl2 = document.createElement("div");
-    lbl2.className = "section-label";
-    lbl2.textContent = "Shopping List (" + toBuy.length + ")";
-    c.appendChild(lbl2);
-    toBuy.forEach(x => c.appendChild(buildGroceryRow(x)));
+    const h2 = document.createElement("div");
+    h2.className = "section-hdr";
+    h2.textContent = `Shopping List (${uncheckedList.length})`;
+    c.appendChild(h2);
+    uncheckedList.forEach(item => c.appendChild(buildGroceryRow(item.r, item.i, false)));
   }
 }
 
-function buildGroceryRow(x) {
-  const div = document.createElement("div");
-  div.className = "card groc-card " + (x.checked ? "groc-checked" : "groc-unchecked");
-  const pillStyle = getDistinctPillStyle(x.cat);
-  div.innerHTML =
-    '<input type="checkbox" class="row-check" ' + (x.checked ? "checked" : "") + ' onchange="toggleGrocery(' + x.i + ')">' +
-    '<div class="groc-title" style="font-weight:600;font-size:15px;">' + escapeHtml(x.item) + '</div>' +
-    '<div style="text-align:left;">' + (x.cat ? '<span class="badge" style="' + pillStyle + '">' + escapeHtml(x.cat) + '</span>' : '') + '</div>';
-  return div;
+function buildGroceryRow(r, idx, isChecked) {
+  const rowDiv = document.createElement("div");
+  rowDiv.className = "groc-row " + (isChecked ? "groc-checked" : "groc-unchecked");
+  const cat = String(r[2] || "").trim();
+  rowDiv.innerHTML =
+    `<input type="checkbox" class="row-check" ${isChecked ? "checked" : ""} onchange="toggleGrocery(${idx})">
+     <div class="groc-name" style="font-weight:600;font-size:15px;">${escapeHtml(r[1])}</div>
+     <div class="groc-cat-col">${cat ? `<span class="pill" style="${getCatStyle(cat)}">${escapeHtml(cat)}</span>` : ""}</div>`;
+  return rowDiv;
 }
 
-function openNoteEditor(idx) {
+/* FULL-SCREEN EDITORS */
+function openQuickNoteEditor(idx) {
   const row = db.QuickNotes[idx];
   const overlay = document.createElement("div");
   overlay.className = "full-editor";
   overlay.innerHTML =
-    '<header><div class="header-inner">' +
-      '<button class="btn btn-ghost btn-sm" id="closeNoteBtn">← Done</button>' +
-      '<span style="font-size:12px;color:var(--muted);">' + escapeHtml(row[1] || "Quick Note") + '</span>' +
-      '<button class="btn btn-danger btn-sm" id="delNoteBtn">Delete</button>' +
-    '</div></header>' +
-    '<div class="editor-body">' +
-      '<textarea class="borderless" id="noteArea" placeholder="Start typing...">' + escapeHtml(row[2] || "") + '</textarea>' +
-    '</div>';
+    `<div class="editor-bar">
+      <div class="editor-bar-inner">
+        <button class="btn btn-ghost btn-sm" id="closeQnBtn">← Done</button>
+        <span style="font-size:12px;color:var(--muted);">${escapeHtml(formatDisplayTs(row[1]))}</span>
+        <button class="btn btn-danger btn-sm" id="delQnBtn">Delete</button>
+      </div>
+    </div>
+    <textarea class="full-textarea" id="qnArea" placeholder="Start typing note...">${escapeHtml(row[2] || "")}</textarea>`;
   document.body.appendChild(overlay);
-  const ta = overlay.querySelector("#noteArea");
+  const ta = overlay.querySelector("#qnArea");
   ta.focus();
   ta.addEventListener("input", () => {
-    db.QuickNotes[idx][1] = nowStamp();
     db.QuickNotes[idx][2] = ta.value;
-    queueAutoSync("QuickNotes");
+    db.QuickNotes[idx][1] = nowStamp();
+    queueAutoSync({ QuickNotes: true });
   });
-  overlay.querySelector("#closeNoteBtn").onclick = () => { overlay.remove(); render(); };
-  overlay.querySelector("#delNoteBtn").onclick = () => {
-    if (confirm("Delete this note?")) {
+  overlay.querySelector("#closeQnBtn").onclick = () => { overlay.remove(); render(); };
+  overlay.querySelector("#delQnBtn").onclick = () => {
+    if (confirm("Delete this quick note?")) {
       db.QuickNotes.splice(idx, 1);
-      queueAutoSync("QuickNotes");
+      queueAutoSync({ QuickNotes: true });
       overlay.remove();
       render();
     }
   };
 }
 
-function openCaptureEditor(isNew, idx) {
-  const row = isNew ? db.NewCaptures[idx] : db.NotesCapture[idx];
+function openCaptureEditor(idx) {
+  const row = db.NotesCapture[idx];
   const dests = ["Notes", "Watchlist", "Wishlist", "Restaurants", "Meals", "Fun", "Gaming", "Music", "Research"];
+  const opts = dests.map(d => `<option value="${d}" ${String(row[2]).toLowerCase() === d.toLowerCase() ? "selected" : ""}>${d}</option>`).join("");
+
   const overlay = document.createElement("div");
   overlay.className = "full-editor";
   overlay.innerHTML =
-    '<header><div class="header-inner">' +
-      '<button class="btn btn-ghost btn-sm" id="closeCapBtn">← Done</button>' +
-      '<span style="font-size:13px;color:var(--muted);">Edit Capture</span>' +
-      '<button class="btn btn-danger btn-sm" id="delCapBtn">Delete</button>' +
-    '</div></header>' +
-    '<div class="editor-body">' +
-      '<label class="field-lbl">Destination</label>' +
-      '<select id="editCapDest">' + dests.map(d => '<option ' + (d === row[2] ? 'selected' : '') + '>' + d + '</option>').join('') + '</select>' +
-      '<label class="field-lbl">Note / Link</label>' +
-      '<textarea id="editCapText">' + escapeHtml(row[3] || "") + '</textarea>' +
-    '</div>';
+    `<div class="editor-bar">
+      <div class="editor-bar-inner">
+        <button class="btn btn-ghost btn-sm" id="closeCapBtn">← Done</button>
+        <select class="clean-select" id="capDestSel">${opts}</select>
+        <button class="btn btn-danger btn-sm" id="delCapBtn">Delete</button>
+      </div>
+    </div>
+    <textarea class="full-textarea" id="capNoteArea" placeholder="Paste link or type note...">${escapeHtml(row[3] || "")}</textarea>`;
   document.body.appendChild(overlay);
 
-  overlay.querySelector("#closeCapBtn").onclick = () => {
-    const newDest = overlay.querySelector("#editCapDest").value;
-    const newText = overlay.querySelector("#editCapText").value.trim();
-    if (isNew) {
-      db.NewCaptures[idx][2] = newDest;
-      db.NewCaptures[idx][3] = newText;
-      queueAutoSync(null);
-    } else {
-      db.NotesCapture[idx][2] = newDest;
-      db.NotesCapture[idx][3] = newText;
-      pushChanges({ updateCaptureRow: { id: row[0], destination: newDest, note: newText } });
-    }
-    overlay.remove();
-    render();
-  };
+  const sel = overlay.querySelector("#capDestSel");
+  const ta = overlay.querySelector("#capNoteArea");
+  ta.focus();
 
+  sel.addEventListener("change", () => {
+    db.NotesCapture[idx][2] = sel.value;
+    queueAutoSync({ NotesCapture: true });
+  });
+  ta.addEventListener("input", () => {
+    db.NotesCapture[idx][3] = ta.value;
+    queueAutoSync({ NotesCapture: true });
+  });
+  overlay.querySelector("#closeCapBtn").onclick = () => { overlay.remove(); render(); };
   overlay.querySelector("#delCapBtn").onclick = () => {
-    if (!confirm("Delete this capture item?")) return;
-    if (isNew) {
-      db.NewCaptures.splice(idx, 1);
-      queueAutoSync(null);
-    } else {
-      const delId = row[0];
+    if (confirm("Delete this captured note?")) {
       db.NotesCapture.splice(idx, 1);
-      pushChanges({ deleteCaptureId: delId });
+      queueAutoSync({ NotesCapture: true });
+      overlay.remove();
+      render();
     }
-    overlay.remove();
-    render();
   };
 }
 
 function openToDoEditor(idx) {
-  // Columns: 0=ITEM, 1=TYPE, 2=STATUS, 3=UPDATE, 4=NOTES
   const row = db.ToDo[idx];
-  const priorities = ["Now", "Very High", "High", "Medium", "Low"];
+  const prios = ["Now", "Very High", "High", "Medium", "Low"];
+  const types = ["Inside", "Outside"];
+  const pOpts = prios.map(p => `<option value="${p}" ${row[2] === p ? "selected" : ""}>${p}</option>`).join("");
+  const tOpts = types.map(t => `<option value="${t}" ${row[1] === t ? "selected" : ""}>${t}</option>`).join("");
+
   const overlay = document.createElement("div");
   overlay.className = "full-editor";
   overlay.innerHTML =
-    '<header><div class="header-inner">' +
-      '<button class="btn btn-ghost btn-sm" id="closeTdBtn">← Done</button>' +
-      '<span style="font-size:13px;color:var(--muted);">Edit To Do</span>' +
-      '<button class="btn btn-danger btn-sm" id="delTdBtn">Delete</button>' +
-    '</div></header>' +
-    '<div class="editor-body">' +
-      '<label class="field-lbl">Task</label>' +
-      '<input type="text" id="tdItem" value="' + escapeHtml(row[0] || "") + '">' +
-      '<div style="display:flex;gap:8px;">' +
-        '<div style="flex:1;"><label class="field-lbl">Type</label><select id="tdType"><option ' + (row[1]==="Inside"?"selected":"") + '>Inside</option><option ' + (row[1]==="Outside"?"selected":"") + '>Outside</option></select></div>' +
-        '<div style="flex:1;"><label class="field-lbl">Priority</label><select id="tdStatus">' + priorities.map(p => '<option ' + (row[2]===p?"selected":"") + '>' + p + '</option>').join('') + '</select></div>' +
-      '</div>' +
-      '<label class="field-lbl">Notes</label>' +
-      '<textarea id="tdNotes" placeholder="Add detailed notes...">' + escapeHtml(row[4] || "") + '</textarea>' +
-    '</div>';
+    `<div class="editor-bar">
+      <div class="editor-bar-inner">
+        <button class="btn btn-ghost btn-sm" id="closeTdBtn">← Done</button>
+        <div style="display:flex;gap:8px;">
+          <select class="clean-select" id="tdPrioSel">${pOpts}</select>
+          <select class="clean-select" id="tdTypeSel">${tOpts}</select>
+        </div>
+        <button class="btn btn-sm" style="background:var(--ok);" id="doneTdBtn">✓ Complete</button>
+      </div>
+    </div>
+    <input type="text" class="clean-title-input" id="tdTitleInp" value="${escapeHtml(row[0] || "")}" placeholder="Task name...">
+    <textarea class="full-textarea" id="tdNotesArea" placeholder="Add notes...">${escapeHtml(row[4] || "")}</textarea>`;
   document.body.appendChild(overlay);
 
-  overlay.querySelector("#closeTdBtn").onclick = () => {
-    db.ToDo[idx][0] = overlay.querySelector("#tdItem").value.trim() || row[0];
-    db.ToDo[idx][1] = overlay.querySelector("#tdType").value;
-    db.ToDo[idx][2] = overlay.querySelector("#tdStatus").value;
-    db.ToDo[idx][3] = row[3] || "✓";
-    db.ToDo[idx][4] = overlay.querySelector("#tdNotes").value;
-    queueAutoSync("ToDo");
-    overlay.remove();
-    render();
+  const titleInp = overlay.querySelector("#tdTitleInp");
+  const prioSel = overlay.querySelector("#tdPrioSel");
+  const typeSel = overlay.querySelector("#tdTypeSel");
+  const notesArea = overlay.querySelector("#tdNotesArea");
+
+  const saveTd = () => {
+    db.ToDo[idx][0] = titleInp.value;
+    db.ToDo[idx][2] = prioSel.value;
+    db.ToDo[idx][1] = typeSel.value;
+    db.ToDo[idx][4] = notesArea.value;
+    if (!db.ToDo[idx][3]) db.ToDo[idx][3] = "✓";
+    queueAutoSync({ ToDo: true });
   };
 
-  overlay.querySelector("#delTdBtn").onclick = () => {
-    if (confirm("Delete '" + row[0] + "'?")) {
+  titleInp.addEventListener("input", saveTd);
+  prioSel.addEventListener("change", saveTd);
+  typeSel.addEventListener("change", saveTd);
+  notesArea.addEventListener("input", saveTd);
+
+  overlay.querySelector("#closeTdBtn").onclick = () => { overlay.remove(); render(); };
+  overlay.querySelector("#doneTdBtn").onclick = () => {
+    if (confirm(`Complete "${db.ToDo[idx][0]}"?`)) {
       db.ToDo.splice(idx, 1);
-      queueAutoSync("ToDo");
+      queueAutoSync({ ToDo: true });
       overlay.remove();
       render();
     }
   };
 }
 
+/* ACTIONS */
 function addNewItem() {
   if (currentTab === "QuickNotes") {
     db.QuickNotes.unshift([Math.random().toString(36).slice(2, 10), nowStamp(), ""]);
-    queueAutoSync("QuickNotes");
-    openNoteEditor(0);
+    queueAutoSync({ QuickNotes: true });
+    openQuickNoteEditor(0);
+  } else if (currentTab === "Capture") {
+    db.NotesCapture.unshift([Math.random().toString(36).slice(2, 10), nowStamp(), "Notes", "", "", ""]);
+    queueAutoSync({ NotesCapture: true });
+    openCaptureEditor(0);
   } else if (currentTab === "ToDo") {
     db.ToDo.unshift(["New Task", "Inside", "High", "✓", ""]);
-    queueAutoSync("ToDo");
+    queueAutoSync({ ToDo: true });
     openToDoEditor(0);
   } else if (currentTab === "Groceries") {
-    const item = prompt("Grocery item:");
+    const item = prompt("Grocery item name:");
     if (!item) return;
-    const cat = prompt("Category (e.g., Food, Bathroom, Produce):", "Food") || "Food";
+    const cat = prompt("Category (e.g., Food, Bathroom, Produce):", "Food") || "";
     db.Groceries.push(["FALSE", item.trim(), cat.trim()]);
-    queueAutoSync("Groceries");
+    queueAutoSync({ Groceries: true });
     render();
   }
 }
 
-function deleteNote(idx) {
-  if (!confirm("Delete this note?")) return;
-  db.QuickNotes.splice(idx, 1);
-  queueAutoSync("QuickNotes");
-  render();
-}
-
-function deleteCaptureItem(isNew, idx) {
-  if (!confirm("Delete this capture item?")) return;
-  if (isNew) {
-    db.NewCaptures.splice(idx, 1);
-    queueAutoSync(null);
-  } else {
-    const delId = db.NotesCapture[idx][0];
-    db.NotesCapture.splice(idx, 1);
-    pushChanges({ deleteCaptureId: delId });
+function deleteQuickNote(idx) {
+  if (confirm("Delete this quick note?")) {
+    db.QuickNotes.splice(idx, 1);
+    queueAutoSync({ QuickNotes: true });
+    render();
   }
-  render();
 }
 
-function toggleGrocery(idx) {
-  db.Groceries[idx][0] = String(db.Groceries[idx][0]).toUpperCase() === "TRUE" ? "FALSE" : "TRUE";
-  queueAutoSync("Groceries");
-  render();
-}
-
-function clearAllGroceries() {
-  if (!confirm("Clear all grocery checkmarks?")) return;
-  db.Groceries.forEach(r => r[0] = "FALSE");
-  queueAutoSync("Groceries");
-  render();
+function deleteCapture(idx) {
+  if (confirm("Delete this captured note?")) {
+    db.NotesCapture.splice(idx, 1);
+    queueAutoSync({ NotesCapture: true });
+    render();
+  }
 }
 
 function completeToDo(idx) {
-  const row = db.ToDo[idx];
-  if (!confirm("Complete '" + row[0] + "'?")) return;
+  const name = db.ToDo[idx][0] || "this task";
+  if (!confirm(`Complete "${name}"?`)) return;
   db.ToDo.splice(idx, 1);
-  queueAutoSync("ToDo");
+  queueAutoSync({ ToDo: true });
   render();
 }
 
 function completeMaint(idx) {
   const row = db.Maintenance[idx];
-  if (!confirm("Complete '" + row[0] + "' and reschedule from today?")) return;
+  const name = row[0] || "this maintenance item";
+  if (!confirm(`Complete "${name}"?`)) return;
+
   const interval = parseInt(row[5], 10);
   if (!isNaN(interval) && interval > 0) {
     const today = new Date();
     const nextDue = new Date(today.getFullYear(), today.getMonth() + interval, today.getDate());
-    row[4] = (today.getMonth() + 1) + "/" + today.getDate() + "/" + today.getFullYear();
-    row[3] = (nextDue.getMonth() + 1) + "/" + nextDue.getDate() + "/" + nextDue.getFullYear();
-    row[2] = Math.round((nextDue - today) / 86400000) + " days left";
+    const days = Math.round((nextDue - today) / 86400000);
+    row[4] = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+    row[3] = `${nextDue.getMonth() + 1}/${nextDue.getDate()}/${nextDue.getFullYear()}`;
+    row[2] = `${days} days left`;
+  } else {
+    db.Maintenance.splice(idx, 1);
   }
-  localStorage.setItem("lifeAppDB_v7", JSON.stringify(db));
+  queueAutoSync({ completeMaintItem: name });
   render();
-  pushChanges({ completeMaintItem: row[0] });
 }
 
-function saveCapture() {
-  const dest = document.getElementById("capDest").value;
-  const note = document.getElementById("capText").value.trim();
-  if (!note) return;
-  db.NewCaptures.push([Math.random().toString(36).slice(2, 10), nowStamp(), dest, note, "", ""]);
-  document.getElementById("capText").value = "";
-  queueAutoSync(null);
+function toggleGrocery(idx) {
+  const cur = String(db.Groceries[idx][0]).toUpperCase() === "TRUE";
+  db.Groceries[idx][0] = cur ? "FALSE" : "TRUE";
+  queueAutoSync({ Groceries: true });
+  render();
+}
+
+function clearAllGroceries() {
+  db.Groceries.forEach(r => { r[0] = "FALSE"; });
+  queueAutoSync({ Groceries: true });
   render();
 }
 
@@ -617,7 +641,7 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
 
-if (db.initialized) render();
+render();
 loadFromSheet();
 </script>
 </body>
