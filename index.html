@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>To Do</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root {
     --bg: #0f1115;
@@ -18,121 +17,122 @@
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 14px; }
-  .header-inner { max-width: 560px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .header-inner { width: 100%; max-width: 560px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
   header h1 { margin: 0; font-size: 18px; }
   .status-bar { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .summary-bar { font-size: 12px; color: #93c5fd; font-weight: 600; margin-top: 3px; }
   .btn { background: var(--accent); color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
   .btn-sm { padding: 5px 10px; font-size: 12px; }
   .btn-danger { background: var(--danger); }
-  .btn-ok { background: var(--ok); }
   .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
-  .controls-wrap { max-width: 560px; margin: 10px auto 0 auto; padding: 0 12px; width: 100%; }
-  .controls-row { display: flex; gap: 8px; }
-  .controls-row input, .controls-row select {
-    background: var(--card); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 10px; font-size: 14px; margin: 0;
-  }
-  .controls-row input { flex: 1; }
-  main { flex: 1; overflow-y: auto; padding: 10px 12px 84px 12px; }
+  .controls-bar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 8px 12px; flex-shrink: 0; }
+  .controls-inner { max-width: 560px; margin: 0 auto; }
+  .summary-text { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .filter-row { display: flex; gap: 6px; }
+  .filter-row input, .filter-row select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; margin: 0; }
+  .filter-row input { flex: 1; }
+  main { flex: 1; overflow-y: auto; padding: 12px; padding-bottom: 85px; }
   .container { max-width: 560px; margin: 0 auto; }
-  nav { display: flex; background: var(--card); border-top: 1px solid var(--border); position: fixed; bottom: 0; width: 100%; height: 60px; z-index: 20; }
+  nav { display: flex; background: var(--card); border-top: 1px solid var(--border); position: fixed; bottom: 0; width: 100%; height: 62px; z-index: 20; }
+  .nav-inner { width: 100%; max-width: 560px; margin: 0 auto; display: flex; }
   nav button { flex: 1; background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
   nav button.active { color: var(--accent); }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .groc-card { display: grid; grid-template-columns: 22px 1fr 125px; align-items: center; gap: 10px; }
   .groc-unchecked { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); }
   .groc-checked { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); }
+  .groc-grid { display: grid; grid-template-columns: 22px 1fr 125px; align-items: center; gap: 10px; width: 100%; }
   .row-check { width: 20px; height: 20px; margin: 0; accent-color: var(--ok); cursor: pointer; }
-  .item-title { font-weight: 600; font-size: 15px; word-break: break-word; }
-  .item-notes { color: #ffffff; font-size: 13px; margin-top: 5px; white-space: pre-wrap; word-break: break-word; }
+  .item-title { font-weight: 600; font-size: 15px; line-height: 1.35; word-break: break-word; }
   .meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
-  .ts-text { font-size: 11px; color: var(--muted); margin-top: 4px; }
-  .badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; text-align: center; }
-  .b-red { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-  .b-orange { background: rgba(249, 115, 22, 0.25); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.4); }
-  .b-yellow { background: rgba(234, 179, 8, 0.25); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.4); }
-  .b-green { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
-  .b-grey { background: rgba(148, 163, 184, 0.22); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
-  .b-blue { background: rgba(59, 130, 246, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
-  .b-magenta { background: rgba(217, 70, 239, 0.25); color: #f5d0fe; border: 1px solid rgba(217, 70, 239, 0.4); }
-  .inline-link { color: #60a5fa; text-decoration: underline; word-break: break-all; }
-
-  /* Full-Screen Editor */
-  .full-editor { position: fixed; inset: 0; background: var(--bg); z-index: 60; display: flex; flex-direction: column; }
-  .editor-bar { background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .editor-fields { background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
-  .editor-fields input, .editor-fields select {
-    width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 9px 10px; font-size: 15px; margin: 0;
-  }
-  .links-bar { background: #141820; border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .link-chip { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); padding: 4px 9px; border-radius: 6px; font-size: 12px; text-decoration: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .due-white { color: #ffffff; font-size: 12px; font-weight: 600; }
+  .notes-white { color: #ffffff; font-size: 13px; margin-top: 5px; white-space: pre-wrap; word-break: break-word; line-height: 1.35; }
+  .timestamp-text { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .full-editor { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column; }
+  .editor-meta { padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .editor-meta select, .editor-meta input { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 14px; }
+  .link-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px; background: #141820; border-bottom: 1px solid var(--border); }
+  .link-chip { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 6px; padding: 4px 9px; font-size: 12px; text-decoration: none; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .full-editor textarea { flex: 1; width: 100%; background: var(--bg); color: var(--text); border: none; padding: 16px; font-size: 16px; line-height: 1.5; resize: none; outline: none; }
-
-  /* Grocery Modal */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; }
-  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; width: 100%; max-width: 400px; }
-  .modal-box h3 { margin: 0 0 12px 0; font-size: 16px; }
-  .modal-box label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .modal-box input, .modal-box select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 15px; margin-bottom: 12px; }
+  a.inline-link { color: #60a5fa; text-decoration: underline; word-break: break-all; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; width: 100%; max-width: 400px; }
+  .modal-card h3 { margin: 0 0 12px 0; font-size: 16px; }
+  .modal-card input, .modal-card select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 15px; margin-bottom: 10px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  #errBanner { display: none; background: #7f1d1d; color: #fecaca; padding: 8px 12px; font-size: 12px; text-align: center; }
 </style>
 </head>
 <body>
+
+<div id="errBanner"></div>
 
 <header>
   <div class="header-inner">
     <div>
       <h1 id="viewTitle">Quick Notes</h1>
-      <div class="summary-bar" id="summaryBar"></div>
       <div class="status-bar" id="syncStatus">Ready</div>
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-ghost btn-sm" id="newBtn" onclick="addNewItem()">+ New</button>
-      <button class="btn btn-sm" onclick="manualSync()">↻ Sync</button>
+      <button class="btn btn-sm" onclick="syncNow(true)">↻ Sync</button>
     </div>
   </div>
 </header>
 
-<div class="controls-wrap" id="controlsWrap">
-  <div class="controls-row">
-    <input type="text" id="searchInput" placeholder="Search..." oninput="onSearchInput()">
-    <select id="filterSelect" onchange="onFilterChange()" style="display:none;"></select>
+<div class="controls-bar">
+  <div class="controls-inner">
+    <div class="summary-text" id="summaryBar">Loading items...</div>
+    <div class="filter-row" id="filterRow">
+      <input type="text" id="searchInput" placeholder="Search..." oninput="onFilterChange()">
+      <select id="filterSelect" onchange="onFilterChange()" style="display:none;"></select>
+    </div>
   </div>
 </div>
 
 <main>
-  <div class="container" id="listContainer"></div>
+  <div class="container" id="content"></div>
 </main>
 
 <nav>
-  <button class="active" data-tab="QuickNotes" onclick="switchTab('QuickNotes', this)">📝<span>Quick Notes</span></button>
-  <button data-tab="Capture" onclick="switchTab('Capture', this)">📥<span>Capture</span></button>
-  <button data-tab="ToDo" onclick="switchTab('ToDo', this)">☑️<span>To Do</span></button>
-  <button data-tab="Maintenance" onclick="switchTab('Maintenance', this)">🔧<span>Maint</span></button>
-  <button data-tab="Groceries" onclick="switchTab('Groceries', this)">🛒<span>Groceries</span></button>
+  <div class="nav-inner">
+    <button class="active" data-tab="QuickNotes" onclick="switchTab('QuickNotes', this)">📝<span>Quick Notes</span></button>
+    <button data-tab="Capture" onclick="switchTab('Capture', this)">📥<span>Capture</span></button>
+    <button data-tab="ToDo" onclick="switchTab('ToDo', this)">☑️<span>To Do</span></button>
+    <button data-tab="Maintenance" onclick="switchTab('Maintenance', this)">🔧<span>Maint</span></button>
+    <button data-tab="Groceries" onclick="switchTab('Groceries', this)">🛒<span>Groceries</span></button>
+  </div>
 </nav>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxKg_OS8nXaTWoPpePmUvuvUVXEzvxKt2cb-ZAKL4JabGnss-RIJbr1OoVLfXdPfRj5rg/exec";
 const APP_PIN = "6369";
-const STORAGE_KEY = "todoApp_v16";
+const STORAGE_KEY = "todoApp_v17";
 
-const PALETTE = [
-  { bg: "rgba(59,130,246,0.28)", fg: "#93c5fd", bd: "rgba(59,130,246,0.5)" },
-  { bg: "rgba(168,85,247,0.28)", fg: "#e9d5ff", bd: "rgba(168,85,247,0.5)" },
-  { bg: "rgba(245,158,11,0.28)", fg: "#fde68a", bd: "rgba(245,158,11,0.5)" },
-  { bg: "rgba(6,182,212,0.28)", fg: "#a5f3fc", bd: "rgba(6,182,212,0.5)" },
-  { bg: "rgba(236,72,153,0.28)", fg: "#fbcfe8", bd: "rgba(236,72,153,0.5)" },
-  { bg: "rgba(99,102,241,0.28)", fg: "#c7d2fe", bd: "rgba(99,102,241,0.5)" },
-  { bg: "rgba(249,115,22,0.28)", fg: "#fed7aa", bd: "rgba(249,115,22,0.5)" },
-  { bg: "rgba(132,204,22,0.28)", fg: "#d9f99d", bd: "rgba(132,204,22,0.5)" },
-  { bg: "rgba(20,184,166,0.28)", fg: "#99f6e4", bd: "rgba(20,184,166,0.5)" },
-  { bg: "rgba(217,70,239,0.28)", fg: "#f5d0fe", bd: "rgba(217,70,239,0.5)" }
+const DEST_COLORS = {
+  "Notes": { bg: "#1d4ed8", fg: "#ffffff" },
+  "Watchlist": { bg: "#7e22ce", fg: "#ffffff" },
+  "Wishlist": { bg: "#be185d", fg: "#ffffff" },
+  "Restaurants": { bg: "#b45309", fg: "#ffffff" },
+  "Meals": { bg: "#047857", fg: "#ffffff" },
+  "Fun": { bg: "#0e7490", fg: "#ffffff" },
+  "Gaming": { bg: "#4338ca", fg: "#ffffff" },
+  "Music": { bg: "#a21caf", fg: "#ffffff" },
+  "Research": { bg: "#374151", fg: "#ffffff" }
+};
+
+const CAT_PALETTE = [
+  { bg: "#1d4ed8", fg: "#ffffff" },
+  { bg: "#7e22ce", fg: "#ffffff" },
+  { bg: "#0e7490", fg: "#ffffff" },
+  { bg: "#b45309", fg: "#ffffff" },
+  { bg: "#be185d", fg: "#ffffff" },
+  { bg: "#4338ca", fg: "#ffffff" },
+  { bg: "#0f766e", fg: "#ffffff" },
+  { bg: "#6d28d9", fg: "#ffffff" },
+  { bg: "#0369a1", fg: "#ffffff" },
+  { bg: "#a21caf", fg: "#ffffff" }
 ];
-
-const DEST_OPTIONS = ["Notes", "Watchlist", "Wishlist", "Restaurants", "Meals", "Fun", "Gaming", "Music", "Research"];
 
 let currentTab = "QuickNotes";
 let searchQuery = "";
@@ -141,7 +141,19 @@ let isSyncing = false;
 let pendingResync = false;
 let syncTimer = null;
 
-function defaultState() {
+function showError(msg) {
+  const b = document.getElementById("errBanner");
+  if (b) {
+    b.style.display = "block";
+    b.textContent = msg;
+  }
+}
+
+window.onerror = function(msg) {
+  showError("App error: " + msg);
+};
+
+function defaultDB() {
   return {
     QuickNotes: [],
     NotesCapture: [],
@@ -155,29 +167,29 @@ function defaultState() {
   };
 }
 
-let db = defaultState();
-try {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw) {
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultDB();
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object") {
-      db = Object.assign(defaultState(), parsed);
-      if (!Array.isArray(db.QuickNotes)) db.QuickNotes = [];
-      if (!Array.isArray(db.NotesCapture)) db.NotesCapture = [];
-      if (!Array.isArray(db.ToDo)) db.ToDo = [];
-      if (!Array.isArray(db.Maintenance)) db.Maintenance = [];
-      if (!Array.isArray(db.Groceries)) db.Groceries = [];
-      if (!Array.isArray(db.deletedQuickNoteIds)) db.deletedQuickNoteIds = [];
-      if (!Array.isArray(db.deletedCaptureIds)) db.deletedCaptureIds = [];
-      if (!Array.isArray(db.completedMaintItems)) db.completedMaintItems = [];
+    const base = defaultDB();
+    for (const k of Object.keys(base)) {
+      if (Array.isArray(base[k])) {
+        base[k] = Array.isArray(parsed[k]) ? parsed[k] : [];
+      } else {
+        base[k] = Boolean(parsed[k]);
+      }
     }
+    return base;
+  } catch (e) {
+    localStorage.removeItem(STORAGE_KEY);
+    return defaultDB();
   }
-} catch (e) {
-  localStorage.removeItem(STORAGE_KEY);
-  db = defaultState();
 }
 
-function saveLocal(markDirty) {
+let db = loadDB();
+
+function saveLocal(markDirty = true) {
   if (markDirty) db.dirty = true;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -185,64 +197,93 @@ function saveLocal(markDirty) {
   if (markDirty) {
     document.getElementById("syncStatus").textContent = "Saving...";
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(syncNow, 900);
+    syncTimer = setTimeout(() => syncNow(false), 1100);
   }
-}
-
-function getDistinctStyle(label, orderedList) {
-  const clean = String(label || "").trim();
-  let idx = orderedList.indexOf(clean);
-  if (idx === -1) {
-    let hash = 0;
-    for (let i = 0; i < clean.length; i++) hash = (hash * 31 + clean.charCodeAt(i)) | 0;
-    idx = Math.abs(hash);
-  }
-  const p = PALETTE[idx % PALETTE.length];
-  return "background:" + p.bg + ";color:" + p.fg + ";border:1px solid " + p.bd + ";";
 }
 
 function formatNow() {
   const d = new Date();
-  const m = d.getMonth() + 1;
-  const day = d.getDate();
   const yy = String(d.getFullYear()).slice(-2);
-  let hr = d.getHours();
-  const min = String(d.getMinutes()).padStart(2, "0");
-  const ampm = hr >= 12 ? "pm" : "am";
-  hr = hr % 12 || 12;
-  return m + "/" + day + "/" + yy + " " + hr + ":" + min + " " + ampm;
+  let h = d.getHours();
+  const ap = h >= 12 ? "pm" : "am";
+  h = h % 12 || 12;
+  const m = String(d.getMinutes()).padStart(2, "0");
+  return (d.getMonth() + 1) + "/" + d.getDate() + "/" + yy + " " + h + ":" + m + " " + ap;
 }
 
-function escapeHtml(s) {
-  return String(s || "").replace(/[&<>"']/g, function(m) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+function getCatColor(cat) {
+  const keys = Array.from(new Set(db.Groceries.map(r => String(r[2] || "").trim()).filter(Boolean))).sort();
+  const idx = keys.indexOf(String(cat || "").trim());
+  if (idx < 0) return { bg: "#374151", fg: "#ffffff" };
+  return CAT_PALETTE[idx % CAT_PALETTE.length];
+}
+
+function getPriorityStyle(status) {
+  const s = String(status || "").trim().toLowerCase();
+  if (s === "now") return "background:#dc2626;color:#ffffff;";
+  if (s === "very high") return "background:#ea580c;color:#ffffff;";
+  if (s === "high") return "background:#eab308;color:#111827;";
+  if (s === "medium") return "background:#16a34a;color:#ffffff;";
+  if (s === "low") return "background:#4b5563;color:#ffffff;";
+  return "background:#374151;color:#ffffff;";
+}
+
+function getTypeStyle(typeVal) {
+  const t = String(typeVal || "").trim().toLowerCase();
+  if (t === "inside") return "background:#2563eb;color:#ffffff;";
+  if (t === "outside") return "background:#d946ef;color:#ffffff;";
+  return "background:#374151;color:#ffffff;";
+}
+
+function getMaintBadgeStyle(statusText, dueStr) {
+  const s = String(statusText || "").toLowerCase();
+  if (s.includes("overdue")) return "background:#dc2626;color:#ffffff;";
+  if (s === "today") return "background:#eab308;color:#111827;";
+  const m = s.match(/(-?\d+)/);
+  if (m) {
+    const days = parseInt(m[1], 10);
+    if (days <= 0) return "background:#dc2626;color:#ffffff;";
+    if (days <= 30) return "background:#eab308;color:#111827;";
+    return "background:#16a34a;color:#ffffff;";
+  }
+  if (dueStr) {
+    const parsed = new Date(dueStr);
+    if (!isNaN(parsed.getTime())) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diff = Math.round((parsed - today) / 86400000);
+      if (diff <= 0) return "background:#dc2626;color:#ffffff;";
+      if (diff <= 30) return "background:#eab308;color:#111827;";
+      return "background:#16a34a;color:#ffffff;";
+    }
+  }
+  return "background:#374151;color:#ffffff;";
+}
+
+function linkifyHtml(text) {
+  const esc = escapeHtml(text || "");
+  return esc.replace(/(https?:\/\/[^\s<]+)/g, function(url) {
+    return '<a class="inline-link" href="' + url + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' + url + '</a>';
   });
 }
 
-function linkifyHtml(s) {
-  const escaped = escapeHtml(s);
-  return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a class="inline-link" href="$1" target="_blank" rel="noopener" onclick="event.stopPropagation()">$1</a>');
-}
-
-function extractUrls(s) {
-  const matches = String(s || "").match(/https?:\/\/[^\s]+/g);
+function extractUrls(text) {
+  const matches = String(text || "").match(/https?:\/\/[^\s]+/g);
   return matches ? Array.from(new Set(matches)) : [];
 }
 
-function switchTab(tab, btnEl) {
+function switchTab(tab, el) {
   currentTab = tab;
   searchQuery = "";
   filterValue = "ALL";
   document.getElementById("searchInput").value = "";
-
-  document.querySelectorAll("nav button").forEach(function(b) { b.classList.remove("active"); });
-  if (btnEl) {
-    btnEl.classList.add("active");
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  if (el) {
+    el.classList.add("active");
   } else {
-    const matchBtn = document.querySelector('nav button[data-tab="' + tab + '"]');
-    if (matchBtn) matchBtn.classList.add("active");
+    const btn = document.querySelector('nav button[data-tab="' + tab + '"]');
+    if (btn) btn.classList.add("active");
   }
-
   const titles = {
     QuickNotes: "Quick Notes",
     Capture: "Notes Capture",
@@ -252,271 +293,224 @@ function switchTab(tab, btnEl) {
   };
   document.getElementById("viewTitle").textContent = titles[tab] || tab;
   document.getElementById("newBtn").style.display = (tab === "Maintenance") ? "none" : "inline-block";
-
-  setupFilterOptions();
+  populateFilterDropdown();
   renderList();
 }
 
-function setupFilterOptions() {
+function populateFilterDropdown() {
   const sel = document.getElementById("filterSelect");
   sel.innerHTML = "";
   let opts = [];
-
-  if (currentTab === "QuickNotes") {
-    sel.style.display = "none";
-    return;
-  } else if (currentTab === "Capture") {
-    opts = ["ALL"].concat(DEST_OPTIONS);
+  if (currentTab === "Capture") {
+    opts = ["ALL", ...Object.keys(DEST_COLORS)];
   } else if (currentTab === "ToDo") {
     opts = ["ALL", "Now", "Very High", "High", "Medium", "Low", "Inside", "Outside"];
   } else if (currentTab === "Maintenance") {
-    opts = ["ALL", "Overdue", "Due <= 30d", "Future > 30d", "Inside", "Outside"];
+    opts = ["ALL", "Overdue", "Due <= 30 Days", "Inside", "Outside"];
   } else if (currentTab === "Groceries") {
-    const cats = Array.from(new Set(db.Groceries.map(function(r) { return String(r[2] || "").trim(); }).filter(Boolean))).sort();
-    opts = ["ALL", "Needed", "In Cart"].concat(cats);
+    const cats = Array.from(new Set(db.Groceries.map(r => String(r[2] || "").trim()).filter(Boolean))).sort();
+    opts = ["ALL", "Unchecked", "Checked", ...cats];
   }
-
-  sel.style.display = "inline-block";
-  opts.forEach(function(o) {
-    const opt = document.createElement("option");
-    opt.value = o;
-    opt.textContent = (o === "ALL") ? "All" : o;
-    sel.appendChild(opt);
-  });
-}
-
-function onSearchInput() {
-  searchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
-  renderList();
+  if (opts.length === 0) {
+    sel.style.display = "none";
+  } else {
+    sel.style.display = "block";
+    opts.forEach(o => {
+      const opt = document.createElement("option");
+      opt.value = o;
+      opt.textContent = o === "ALL" ? "Filter: All" : o;
+      sel.appendChild(opt);
+    });
+  }
 }
 
 function onFilterChange() {
-  filterValue = document.getElementById("filterSelect").value;
+  searchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+  filterValue = document.getElementById("filterSelect").value || "ALL";
   renderList();
 }
 
-function updateSummary() {
-  const bar = document.getElementById("summaryBar");
-  if (currentTab === "QuickNotes") {
-    bar.textContent = db.QuickNotes.length + " Notes";
-  } else if (currentTab === "Capture") {
-    bar.textContent = db.NotesCapture.length + " Captured Items";
-  } else if (currentTab === "ToDo") {
-    const nowCnt = db.ToDo.filter(function(r) { return String(r[2]).trim() === "Now"; }).length;
-    const vhCnt = db.ToDo.filter(function(r) { return String(r[2]).trim() === "Very High"; }).length;
-    bar.textContent = nowCnt + " Now • " + vhCnt + " Very High • " + db.ToDo.length + " Total";
-  } else if (currentTab === "Maintenance") {
-    let over = 0, soon = 0;
-    db.Maintenance.forEach(function(r) {
-      const d = parseMaintDays(r);
-      if (d !== null && d <= 0) over++;
-      else if (d !== null && d <= 30) soon++;
-    });
-    bar.textContent = over + " Overdue • " + soon + " Due ≤30d • " + db.Maintenance.length + " Total";
-  } else if (currentTab === "Groceries") {
-    const needed = db.Groceries.filter(function(r) { return String(r[0]).toUpperCase() !== "TRUE"; }).length;
-    const inCart = db.Groceries.length - needed;
-    bar.textContent = needed + " Needed • " + inCart + " In Cart";
-  }
-}
-
-function parseMaintDays(row) {
-  const st = String(row[2] || "").trim().toLowerCase();
-  if (st === "today") return 0;
-  const m = st.match(/(-?\d+)\s*days?\s*(left|overdue)/);
-  if (m) {
-    const num = parseInt(m[1], 10);
-    return m[2] === "overdue" ? -Math.abs(num) : num;
-  }
-  const dueStr = String(row[3] || "").trim();
-  if (dueStr) {
-    const dueDate = new Date(dueStr);
-    if (!isNaN(dueDate.getTime())) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      dueDate.setHours(0, 0, 0, 0);
-      return Math.round((dueDate - today) / 86400000);
-    }
-  }
-  return null;
-}
-
-function getPriorityClass(status) {
-  const s = String(status || "").trim().toLowerCase();
-  if (s === "now") return "b-red";
-  if (s === "very high") return "b-orange";
-  if (s === "high") return "b-yellow";
-  if (s === "medium") return "b-green";
-  return "b-grey";
-}
-
-function getTypeClass(t) {
-  const s = String(t || "").trim().toLowerCase();
-  if (s === "outside") return "b-magenta";
-  return "b-blue";
-}
-
 function renderList() {
-  updateSummary();
-  const c = document.getElementById("listContainer");
+  const c = document.getElementById("content");
+  const sum = document.getElementById("summaryBar");
   c.innerHTML = "";
 
   if (currentTab === "QuickNotes") {
-    const rows = db.QuickNotes.map(function(r, i) { return { r: r, i: i }; }).filter(function(x) {
-      return !searchQuery || String(x.r[2] || "").toLowerCase().indexOf(searchQuery) !== -1;
-    });
-    if (!rows.length) {
-      c.innerHTML = '<p style="color:var(--muted);text-align:center;">No notes found.</p>';
+    sum.textContent = db.QuickNotes.length + " Quick Notes";
+    const filtered = db.QuickNotes.map((r, i) => ({ r, i }))
+      .filter(({ r }) => !searchQuery || String(r[2] || "").toLowerCase().includes(searchQuery));
+    if (!filtered.length) {
+      c.innerHTML = '<p style="color:var(--muted);text-align:center;">No quick notes found. Tap + New.</p>';
       return;
     }
-    rows.forEach(function(item) {
-      const r = item.r;
-      const idx = item.i;
-      const lines = String(r[2] || "Empty note").split("
-");
-      const title = lines[0].slice(0, 80) || "Empty note";
-      const rest = lines.slice(1).join("
-").trim();
+    filtered.forEach(({ r, i }) => {
+      const rawText = String(r[2] || "");
+      const lines = rawText.split("\n");
+      const titleLine = lines[0].trim() || "Empty note";
+      const ts = String(r[1] || "").trim();
       const div = document.createElement("div");
       div.className = "card";
       div.innerHTML =
-        '<div style="flex:1;cursor:pointer;" onclick="openQuickNoteEditor(' + idx + ')">' +
-          '<div class="item-title">' + linkifyHtml(title) + '</div>' +
-          (rest ? '<div class="item-notes">' + linkifyHtml(rest.slice(0, 140)) + '</div>' : '') +
-          (r[1] ? '<div class="ts-text">' + escapeHtml(r[1]) + '</div>' : '') +
+        '<div style="flex:1;cursor:pointer;" onclick="openQuickNoteEditor(' + i + ')">' +
+          '<div class="item-title">' + linkifyHtml(titleLine) + '</div>' +
+          (ts ? '<div class="timestamp-text">' + escapeHtml(ts) + '</div>' : '') +
         '</div>' +
-        '<button class="btn btn-danger btn-sm" onclick="deleteQuickNote(' + idx + ')">✕</button>';
+        '<button class="btn btn-danger btn-sm" onclick="deleteQuickNote(' + i + ')">✕</button>';
       c.appendChild(div);
     });
   }
 
   else if (currentTab === "Capture") {
-    const rows = db.NotesCapture.map(function(r, i) { return { r: r, i: i }; }).filter(function(x) {
-      const matchCat = (filterValue === "ALL") || (String(x.r[2] || "").trim() === filterValue);
-      const matchTxt = !searchQuery || String(x.r[3] || "").toLowerCase().indexOf(searchQuery) !== -1 || String(x.r[2] || "").toLowerCase().indexOf(searchQuery) !== -1;
-      return matchCat && matchTxt;
-    });
-    if (!rows.length) {
-      c.innerHTML = '<p style="color:var(--muted);text-align:center;">No captured notes.</p>';
+    sum.textContent = db.NotesCapture.length + " Captured Items";
+    const filtered = db.NotesCapture.map((r, i) => ({ r, i }))
+      .filter(({ r }) => {
+        const dest = String(r[2] || "").trim();
+        const note = String(r[3] || "").toLowerCase();
+        if (filterValue !== "ALL" && dest !== filterValue) return false;
+        if (searchQuery && !note.includes(searchQuery) && !dest.toLowerCase().includes(searchQuery)) return false;
+        return true;
+      });
+    if (!filtered.length) {
+      c.innerHTML = '<p style="color:var(--muted);text-align:center;">No captured items found. Tap + New.</p>';
       return;
     }
-    rows.forEach(function(item) {
-      const r = item.r;
-      const idx = item.i;
+    filtered.forEach(({ r, i }) => {
       const dest = String(r[2] || "Notes").trim();
-      const pillStyle = getDistinctStyle(dest, DEST_OPTIONS);
+      const col = DEST_COLORS[dest] || { bg: "#374151", fg: "#ffffff" };
+      const ts = String(r[1] || "").trim();
       const div = document.createElement("div");
       div.className = "card";
       div.innerHTML =
-        '<div style="flex:1;cursor:pointer;" onclick="openCaptureEditor(' + idx + ')">' +
-          '<span class="badge" style="' + pillStyle + '">' + escapeHtml(dest) + '</span>' +
-          '<div class="item-notes" style="margin-top:6px;">' + linkifyHtml(r[3] || "") + '</div>' +
-          (r[1] ? '<div class="ts-text">' + escapeHtml(r[1]) + '</div>' : '') +
+        '<div style="flex:1;cursor:pointer;" onclick="openCaptureEditor(' + i + ')">' +
+          '<div class="meta-line" style="margin-top:0;margin-bottom:5px;">' +
+            '<span class="badge" style="background:' + col.bg + ';color:' + col.fg + ';">' + escapeHtml(dest) + '</span>' +
+            (ts ? '<span class="timestamp-text" style="margin:0;">' + escapeHtml(ts) + '</span>' : '') +
+          '</div>' +
+          '<div class="item-title">' + linkifyHtml(String(r[3] || "")) + '</div>' +
         '</div>' +
-        '<button class="btn btn-danger btn-sm" onclick="deleteCapture(' + idx + ')">✕</button>';
+        '<button class="btn btn-danger btn-sm" onclick="deleteCapture(' + i + ')">✕</button>';
       c.appendChild(div);
     });
   }
 
   else if (currentTab === "ToDo") {
-    const rows = db.ToDo.map(function(r, i) { return { r: r, i: i }; }).filter(function(x) {
-      const status = String(x.r[2] || "").trim();
-      const type = String(x.r[1] || "").trim();
-      const matchFilter = (filterValue === "ALL") || (status === filterValue) || (type === filterValue);
-      const matchTxt = !searchQuery || String(x.r[0] || "").toLowerCase().indexOf(searchQuery) !== -1 || String(x.r[4] || "").toLowerCase().indexOf(searchQuery) !== -1;
-      return matchFilter && matchTxt;
-    });
-    if (!rows.length) {
-      c.innerHTML = '<p style="color:var(--muted);text-align:center;">No To Do items.</p>';
+    const nowCount = db.ToDo.filter(r => String(r[2] || "").trim().toLowerCase() === "now").length;
+    const vhCount = db.ToDo.filter(r => String(r[2] || "").trim().toLowerCase() === "very high").length;
+    sum.textContent = nowCount + " Now • " + vhCount + " Very High • " + db.ToDo.length + " Total";
+
+    const filtered = db.ToDo.map((r, i) => ({ r, i }))
+      .filter(({ r }) => {
+        const item = String(r[0] || "").toLowerCase();
+        const typeV = String(r[1] || "").trim();
+        const statV = String(r[2] || "").trim();
+        const notesV = String(r[4] || "").toLowerCase();
+        if (filterValue !== "ALL" && statV !== filterValue && typeV !== filterValue) return false;
+        if (searchQuery && !item.includes(searchQuery) && !notesV.includes(searchQuery)) return false;
+        return true;
+      });
+
+    if (!filtered.length) {
+      c.innerHTML = '<p style="color:var(--muted);text-align:center;">No To Do items match.</p>';
       return;
     }
-    rows.forEach(function(item) {
-      const r = item.r;
-      const idx = item.i;
-      const status = String(r[2] || "").trim();
-      const type = String(r[1] || "").trim();
-      const notes = String(r[4] || "").trim();
+    filtered.forEach(({ r, i }) => {
+      const item = String(r[0] || "");
+      const typeV = String(r[1] || "").trim();
+      const statV = String(r[2] || "").trim();
+      const notesV = String(r[4] || "").trim();
       const div = document.createElement("div");
       div.className = "card";
       div.innerHTML =
-        '<div style="flex:1;cursor:pointer;" onclick="openToDoEditor(' + idx + ')">' +
-          '<div class="item-title">' + escapeHtml(r[0]) + '</div>' +
-          (status ? '<div class="meta-line"><span class="badge ' + getPriorityClass(status) + '">' + escapeHtml(status) + '</span></div>' : '') +
-          (type ? '<div class="meta-line"><span class="badge ' + getTypeClass(type) + '">' + escapeHtml(type) + '</span></div>' : '') +
-          (notes ? '<div class="item-notes">' + linkifyHtml(notes) + '</div>' : '') +
+        '<div style="flex:1;cursor:pointer;" onclick="openToDoEditor(' + i + ')">' +
+          '<div class="item-title">' + linkifyHtml(item) + '</div>' +
+          (statV ? '<div class="meta-line"><span class="badge" style="' + getPriorityStyle(statV) + '">' + escapeHtml(statV) + '</span></div>' : '') +
+          (typeV ? '<div class="meta-line"><span class="badge" style="' + getTypeStyle(typeV) + '">' + escapeHtml(typeV) + '</span></div>' : '') +
+          (notesV ? '<div class="notes-white">' + linkifyHtml(notesV) + '</div>' : '') +
         '</div>' +
-        '<button class="btn btn-ok btn-sm" onclick="completeToDo(' + idx + ')">✓</button>';
+        '<button class="btn btn-sm" style="background:var(--ok);" onclick="completeToDo(' + i + ')">✓</button>';
       c.appendChild(div);
     });
   }
 
   else if (currentTab === "Maintenance") {
-    const rows = db.Maintenance.map(function(r, i) { return { r: r, i: i, d: parseMaintDays(r) }; }).filter(function(x) {
-      const type = String(x.r[1] || "").trim();
-      let matchFilter = true;
-      if (filterValue === "Overdue") matchFilter = (x.d !== null && x.d <= 0);
-      else if (filterValue === "Due <= 30d") matchFilter = (x.d !== null && x.d > 0 && x.d <= 30);
-      else if (filterValue === "Future > 30d") matchFilter = (x.d !== null && x.d > 30);
-      else if (filterValue !== "ALL") matchFilter = (type === filterValue);
-
-      const matchTxt = !searchQuery || String(x.r[0] || "").toLowerCase().indexOf(searchQuery) !== -1 || String(x.r[7] || "").toLowerCase().indexOf(searchQuery) !== -1;
-      return matchFilter && matchTxt;
+    let overdueCount = 0;
+    let soonCount = 0;
+    db.Maintenance.forEach(r => {
+      const s = String(r[2] || "").toLowerCase();
+      if (s.includes("overdue")) overdueCount++;
+      else {
+        const m = s.match(/(-?\d+)/);
+        if (m && parseInt(m[1], 10) <= 30) soonCount++;
+      }
     });
-    if (!rows.length) {
-      c.innerHTML = '<p style="color:var(--muted);text-align:center;">No Maintenance items.</p>';
+    sum.textContent = overdueCount + " Overdue • " + soonCount + " Due ≤30d • " + db.Maintenance.length + " Total";
+
+    const filtered = db.Maintenance.map((r, i) => ({ r, i }))
+      .filter(({ r }) => {
+        const item = String(r[0] || "").toLowerCase();
+        const typeV = String(r[1] || "").trim();
+        const statV = String(r[2] || "").toLowerCase();
+        const notesV = String(r[7] || "").toLowerCase();
+        if (filterValue === "Overdue" && !statV.includes("overdue")) return false;
+        if (filterValue === "Due <= 30 Days") {
+          const m = statV.match(/(-?\d+)/);
+          if (!m || parseInt(m[1], 10) > 30 || statV.includes("overdue")) return false;
+        }
+        if ((filterValue === "Inside" || filterValue === "Outside") && typeV !== filterValue) return false;
+        if (searchQuery && !item.includes(searchQuery) && !notesV.includes(searchQuery)) return false;
+        return true;
+      });
+
+    if (!filtered.length) {
+      c.innerHTML = '<p style="color:var(--muted);text-align:center;">No Maintenance items match.</p>';
       return;
     }
-    rows.forEach(function(item) {
-      const r = item.r;
-      const idx = item.i;
-      const days = item.d;
-      let badgeCls = "b-green";
-      if (days !== null && days <= 0) badgeCls = "b-red";
-      else if (days !== null && days <= 30) badgeCls = "b-yellow";
-
-      const statusText = String(r[2] || "").trim();
-      const dueText = String(r[3] || "").trim();
-      const typeText = String(r[1] || "").trim();
-      const notesText = String(r[7] || "").trim();
-
+    filtered.forEach(({ r, i }) => {
+      const item = String(r[0] || "");
+      const typeV = String(r[1] || "").trim();
+      const statV = String(r[2] || "").trim();
+      const dueV = String(r[3] || "").trim();
+      const notesV = String(r[7] || "").trim();
       const div = document.createElement("div");
       div.className = "card";
       div.innerHTML =
         '<div style="flex:1;">' +
-          '<div class="item-title">' + escapeHtml(r[0]) + '</div>' +
+          '<div class="item-title">' + linkifyHtml(item) + '</div>' +
           '<div class="meta-line">' +
-            (statusText ? '<span class="badge ' + badgeCls + '">' + escapeHtml(statusText) + '</span>' : '') +
-            (dueText ? '<span style="color:#ffffff;font-size:13px;font-weight:600;">Due: ' + escapeHtml(dueText) + '</span>' : '') +
+            (statV ? '<span class="badge" style="' + getMaintBadgeStyle(statV, dueV) + '">' + escapeHtml(statV) + '</span>' : '') +
+            (dueV ? '<span class="due-white">Due: ' + escapeHtml(dueV) + '</span>' : '') +
           '</div>' +
-          (typeText ? '<div class="meta-line"><span class="badge ' + getTypeClass(typeText) + '">' + escapeHtml(typeText) + '</span></div>' : '') +
-          (notesText ? '<div class="item-notes">' + linkifyHtml(notesText) + '</div>' : '') +
+          (typeV ? '<div class="meta-line"><span class="badge" style="' + getTypeStyle(typeV) + '">' + escapeHtml(typeV) + '</span></div>' : '') +
+          (notesV ? '<div class="notes-white">' + linkifyHtml(notesV) + '</div>' : '') +
         '</div>' +
-        '<button class="btn btn-ok btn-sm" onclick="completeMaint(' + idx + ')">✓</button>';
+        '<button class="btn btn-sm" style="background:var(--ok);" onclick="completeMaint(' + i + ')">✓</button>';
       c.appendChild(div);
     });
   }
 
   else if (currentTab === "Groceries") {
-    const topBar = document.createElement("div");
-    topBar.style.cssText = "display:flex;gap:8px;margin-bottom:10px;";
-    topBar.innerHTML =
-      '<button class="btn btn-ok btn-sm" style="flex:1;" onclick="checkAllGroceries()">☑ Check All</button>' +
-      '<button class="btn btn-sm" style="flex:1;" onclick="clearAllGroceries()">↻ Clear All Checkmarks</button>';
-    c.appendChild(topBar);
+    const cleanRows = db.Groceries.map((r, i) => ({ r, i }))
+      .filter(({ r }) => String(r[1] || "").trim() !== "" && !String(r[1]).includes("CLEAR ALL"));
+    const checkedCount = cleanRows.filter(({ r }) => String(r[0]).toUpperCase() === "TRUE").length;
+    sum.textContent = checkedCount + " Checked • " + (cleanRows.length - checkedCount) + " Remaining";
 
-    const allCats = Array.from(new Set(db.Groceries.map(function(r) { return String(r[2] || "").trim(); }).filter(Boolean))).sort();
+    const bar = document.createElement("div");
+    bar.style.cssText = "display:flex;gap:8px;margin-bottom:10px;";
+    bar.innerHTML =
+      '<button class="btn btn-sm" style="flex:1;background:var(--ok);" onclick="setAllGroceries(true)">☑ Check All</button>' +
+      '<button class="btn btn-sm" style="flex:1;" onclick="setAllGroceries(false)">↻ Clear All Checkmarks</button>';
+    c.appendChild(bar);
 
-    const rows = db.Groceries.map(function(r, i) { return { r: r, i: i }; }).filter(function(x) {
-      const checked = String(x.r[0]).toUpperCase() === "TRUE";
-      const cat = String(x.r[2] || "").trim();
-      let matchFilter = true;
-      if (filterValue === "Needed") matchFilter = !checked;
-      else if (filterValue === "In Cart") matchFilter = checked;
-      else if (filterValue !== "ALL") matchFilter = (cat === filterValue);
-
-      const matchTxt = !searchQuery || String(x.r[1] || "").toLowerCase().indexOf(searchQuery) !== -1 || cat.toLowerCase().indexOf(searchQuery) !== -1;
-      return matchFilter && matchTxt;
-    }).sort(function(a, b) {
+    const filtered = cleanRows.filter(({ r }) => {
+      const checked = String(r[0]).toUpperCase() === "TRUE";
+      const item = String(r[1] || "").toLowerCase();
+      const cat = String(r[2] || "").trim();
+      if (filterValue === "Unchecked" && checked) return false;
+      if (filterValue === "Checked" && !checked) return false;
+      if (filterValue !== "ALL" && filterValue !== "Unchecked" && filterValue !== "Checked" && cat !== filterValue) return false;
+      if (searchQuery && !item.includes(searchQuery) && !cat.toLowerCase().includes(searchQuery)) return false;
+      return true;
+    }).sort((a, b) => {
       const ca = String(a.r[0]).toUpperCase() === "TRUE" ? 1 : 0;
       const cb = String(b.r[0]).toUpperCase() === "TRUE" ? 1 : 0;
       if (ca !== cb) return ca - cb;
@@ -525,30 +519,28 @@ function renderList() {
       return String(a.r[1] || "").localeCompare(String(b.r[1] || ""));
     });
 
-    rows.forEach(function(item) {
-      const r = item.r;
-      const idx = item.i;
+    filtered.forEach(({ r, i }) => {
       const checked = String(r[0]).toUpperCase() === "TRUE";
+      const item = String(r[1] || "");
       const cat = String(r[2] || "").trim();
-      const pillStyle = cat ? getDistinctStyle(cat, allCats) : "";
-
+      const cc = getCatColor(cat);
       const div = document.createElement("div");
-      div.className = "card groc-card " + (checked ? "groc-checked" : "groc-unchecked");
+      div.className = "card " + (checked ? "groc-checked" : "groc-unchecked");
       div.innerHTML =
-        '<input type="checkbox" class="row-check" ' + (checked ? "checked" : "") + ' onchange="toggleGrocery(' + idx + ')">' +
-        '<div class="item-title">' + escapeHtml(r[1] || "") + '</div>' +
-        (cat ? '<span class="badge" style="' + pillStyle + '">' + escapeHtml(cat) + '</span>' : '<span></span>');
+        '<div class="groc-grid">' +
+          '<input type="checkbox" class="row-check" ' + (checked ? "checked" : "") + ' onchange="toggleGrocery(' + i + ')">' +
+          '<div class="item-title">' + escapeHtml(item) + '</div>' +
+          '<div>' + (cat ? '<span class="badge" style="background:' + cc.bg + ';color:' + cc.fg + ';width:100%;">' + escapeHtml(cat) + '</span>' : '') + '</div>' +
+        '</div>';
       c.appendChild(div);
     });
   }
 }
 
-function buildLinksBar(text) {
+function buildLinkBarHtml(text) {
   const urls = extractUrls(text);
   if (!urls.length) return "";
-  return '<div class="links-bar">' + urls.map(function(u) {
-    return '<a class="link-chip" href="' + escapeHtml(u) + '" target="_blank" rel="noopener">🔗 ' + escapeHtml(u) + '</a>';
-  }).join("") + '</div>';
+  return urls.map(u => '<a class="link-chip" href="' + escapeHtml(u) + '" target="_blank" rel="noopener">🔗 ' + escapeHtml(u) + '</a>').join("");
 }
 
 function openQuickNoteEditor(idx) {
@@ -556,189 +548,156 @@ function openQuickNoteEditor(idx) {
   const overlay = document.createElement("div");
   overlay.className = "full-editor";
   overlay.innerHTML =
-    '<div class="editor-bar">' +
+    '<header><div class="header-inner">' +
       '<button class="btn btn-ghost btn-sm" id="qnDone">← Done</button>' +
-      '<span style="font-size:12px;color:var(--muted);">' + escapeHtml(row[1] || "Quick Note") + '</span>' +
+      '<span style="font-size:12px;color:var(--muted);">' + escapeHtml(row[1] || "") + '</span>' +
       '<button class="btn btn-danger btn-sm" id="qnDel">Delete</button>' +
-    '</div>' +
-    '<div id="qnLinks">' + buildLinksBar(row[2]) + '</div>' +
-    '<textarea id="qnText" placeholder="Type note...">' + escapeHtml(row[2] || "") + '</textarea>';
+    '</div></header>' +
+    '<div class="link-bar" id="qnLinks" style="' + (extractUrls(row[2]).length ? "" : "display:none;") + '">' + buildLinkBarHtml(row[2]) + '</div>' +
+    '<textarea id="qnArea" placeholder="Type your note...">' + escapeHtml(row[2] || "") + '</textarea>';
   document.body.appendChild(overlay);
-
-  const ta = overlay.querySelector("#qnText");
+  const ta = overlay.querySelector("#qnArea");
+  const lb = overlay.querySelector("#qnLinks");
   ta.focus();
-  ta.addEventListener("input", function() {
+  ta.addEventListener("input", () => {
     db.QuickNotes[idx][2] = ta.value;
     db.QuickNotes[idx][1] = formatNow();
-    overlay.querySelector("#qnLinks").innerHTML = buildLinksBar(ta.value);
+    const html = buildLinkBarHtml(ta.value);
+    lb.innerHTML = html;
+    lb.style.display = html ? "flex" : "none";
     saveLocal(true);
   });
-  overlay.querySelector("#qnDone").onclick = function() {
-    if (!String(db.QuickNotes[idx][2] || "").trim()) {
-      deleteQuickNote(idx, true);
-    }
+  overlay.querySelector("#qnDone").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#qnDel").onclick = () => {
+    deleteQuickNote(idx);
     overlay.remove();
-    renderList();
-  };
-  overlay.querySelector("#qnDel").onclick = function() {
-    deleteQuickNote(idx, true);
-    overlay.remove();
-    renderList();
   };
 }
 
 function openCaptureEditor(idx) {
   const row = db.NotesCapture[idx];
+  const destOpts = Object.keys(DEST_COLORS).map(d =>
+    '<option value="' + d + '" ' + (String(row[2]).trim() === d ? "selected" : "") + '>' + d + '</option>'
+  ).join("");
   const overlay = document.createElement("div");
   overlay.className = "full-editor";
-  const optsHtml = DEST_OPTIONS.map(function(d) {
-    return '<option value="' + d + '"' + (String(row[2]).trim() === d ? ' selected' : '') + '>' + d + '</option>';
-  }).join("");
-
   overlay.innerHTML =
-    '<div class="editor-bar">' +
+    '<header><div class="header-inner">' +
       '<button class="btn btn-ghost btn-sm" id="capDone">← Done</button>' +
-      '<span style="font-size:12px;color:var(--muted);">Notes Capture</span>' +
+      '<select id="capDestSel" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:14px;">' + destOpts + '</select>' +
       '<button class="btn btn-danger btn-sm" id="capDel">Delete</button>' +
-    '</div>' +
-    '<div class="editor-fields">' +
-      '<select id="capDestSel">' + optsHtml + '</select>' +
-    '</div>' +
-    '<div id="capLinks">' + buildLinksBar(row[3]) + '</div>' +
-    '<textarea id="capTextArea" placeholder="Paste link or type note...">' + escapeHtml(row[3] || "") + '</textarea>';
+    '</div></header>' +
+    '<div class="link-bar" id="capLinks" style="' + (extractUrls(row[3]).length ? "" : "display:none;") + '">' + buildLinkBarHtml(row[3]) + '</div>' +
+    '<textarea id="capArea" placeholder="Type link or note...">' + escapeHtml(row[3] || "") + '</textarea>';
   document.body.appendChild(overlay);
-
+  const ta = overlay.querySelector("#capArea");
   const sel = overlay.querySelector("#capDestSel");
-  const ta = overlay.querySelector("#capTextArea");
+  const lb = overlay.querySelector("#capLinks");
   ta.focus();
-
-  sel.onchange = function() {
+  sel.onchange = () => {
     db.NotesCapture[idx][2] = sel.value;
     db.NotesCapture[idx][1] = formatNow();
     saveLocal(true);
   };
-  ta.addEventListener("input", function() {
+  ta.addEventListener("input", () => {
     db.NotesCapture[idx][3] = ta.value;
     db.NotesCapture[idx][1] = formatNow();
-    overlay.querySelector("#capLinks").innerHTML = buildLinksBar(ta.value);
+    const html = buildLinkBarHtml(ta.value);
+    lb.innerHTML = html;
+    lb.style.display = html ? "flex" : "none";
     saveLocal(true);
   });
-  overlay.querySelector("#capDone").onclick = function() {
-    if (!String(db.NotesCapture[idx][3] || "").trim()) {
-      deleteCapture(idx, true);
-    }
+  overlay.querySelector("#capDone").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#capDel").onclick = () => {
+    deleteCapture(idx);
     overlay.remove();
-    renderList();
-  };
-  overlay.querySelector("#capDel").onclick = function() {
-    deleteCapture(idx, true);
-    overlay.remove();
-    renderList();
   };
 }
 
 function openToDoEditor(idx) {
   const row = db.ToDo[idx];
+  const prios = ["Now", "Very High", "High", "Medium", "Low"];
+  const prioOpts = prios.map(p => '<option value="' + p + '" ' + (String(row[2]).trim() === p ? "selected" : "") + '>' + p + '</option>').join("");
+  const typeOpts = ["Inside", "Outside"].map(t => '<option value="' + t + '" ' + (String(row[1]).trim() === t ? "selected" : "") + '>' + t + '</option>').join("");
   const overlay = document.createElement("div");
   overlay.className = "full-editor";
-  const prios = ["Now", "Very High", "High", "Medium", "Low"];
-  const prioOpts = prios.map(function(p) {
-    return '<option value="' + p + '"' + (String(row[2]).trim() === p ? ' selected' : '') + '>' + p + '</option>';
-  }).join("");
-  const types = ["Inside", "Outside"];
-  const typeOpts = types.map(function(t) {
-    return '<option value="' + t + '"' + (String(row[1]).trim() === t ? ' selected' : '') + '>' + t + '</option>';
-  }).join("");
-
   overlay.innerHTML =
-    '<div class="editor-bar">' +
+    '<header><div class="header-inner">' +
       '<button class="btn btn-ghost btn-sm" id="tdDone">← Done</button>' +
-      '<span style="font-size:12px;color:var(--muted);">Edit To Do</span>' +
-      '<button class="btn btn-ok btn-sm" id="tdComp">✓ Complete</button>' +
+      '<span style="font-size:13px;font-weight:600;">Edit To Do</span>' +
+      '<button class="btn btn-sm" style="background:var(--ok);" id="tdComp">✓ Complete</button>' +
+    '</div></header>' +
+    '<div class="editor-meta">' +
+      '<input type="text" id="tdItemIn" value="' + escapeHtml(row[0] || "") + '" placeholder="Task title" style="flex:1;min-width:160px;">' +
+      '<select id="tdPrioSel">' + prioOpts + '</select>' +
+      '<select id="tdTypeSel">' + typeOpts + '</select>' +
     '</div>' +
-    '<div class="editor-fields">' +
-      '<input type="text" id="tdTitle" value="' + escapeHtml(row[0] || "") + '" placeholder="Task title">' +
-      '<div style="display:flex;gap:8px;">' +
-        '<select id="tdPrio">' + prioOpts + '</select>' +
-        '<select id="tdType">' + typeOpts + '</select>' +
-      '</div>' +
-    '</div>' +
-    '<div id="tdLinks">' + buildLinksBar(row[4]) + '</div>' +
-    '<textarea id="tdNotes" placeholder="Notes...">' + escapeHtml(row[4] || "") + '</textarea>';
+    '<div class="link-bar" id="tdLinks" style="' + (extractUrls(row[4]).length ? "" : "display:none;") + '">' + buildLinkBarHtml(row[4]) + '</div>' +
+    '<textarea id="tdNotesArea" placeholder="Notes...">' + escapeHtml(row[4] || "") + '</textarea>';
   document.body.appendChild(overlay);
+  const itemIn = overlay.querySelector("#tdItemIn");
+  const prioSel = overlay.querySelector("#tdPrioSel");
+  const typeSel = overlay.querySelector("#tdTypeSel");
+  const notesTa = overlay.querySelector("#tdNotesArea");
+  const lb = overlay.querySelector("#tdLinks");
 
-  const titleIn = overlay.querySelector("#tdTitle");
-  const prioSel = overlay.querySelector("#tdPrio");
-  const typeSel = overlay.querySelector("#tdType");
-  const notesTa = overlay.querySelector("#tdNotes");
-
-  titleIn.oninput = function() { db.ToDo[idx][0] = titleIn.value; saveLocal(true); };
-  prioSel.onchange = function() { db.ToDo[idx][2] = prioSel.value; saveLocal(true); };
-  typeSel.onchange = function() { db.ToDo[idx][1] = typeSel.value; saveLocal(true); };
-  notesTa.oninput = function() {
+  itemIn.oninput = () => { db.ToDo[idx][0] = itemIn.value; saveLocal(true); };
+  prioSel.onchange = () => { db.ToDo[idx][2] = prioSel.value; saveLocal(true); };
+  typeSel.onchange = () => { db.ToDo[idx][1] = typeSel.value; saveLocal(true); };
+  notesTa.oninput = () => {
     db.ToDo[idx][4] = notesTa.value;
-    overlay.querySelector("#tdLinks").innerHTML = buildLinksBar(notesTa.value);
+    const html = buildLinkBarHtml(notesTa.value);
+    lb.innerHTML = html;
+    lb.style.display = html ? "flex" : "none";
     saveLocal(true);
   };
-
-  overlay.querySelector("#tdDone").onclick = function() {
-    if (!String(db.ToDo[idx][0] || "").trim()) db.ToDo.splice(idx, 1);
+  overlay.querySelector("#tdDone").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#tdComp").onclick = () => {
     overlay.remove();
-    renderList();
-  };
-  overlay.querySelector("#tdComp").onclick = function() {
-    if (confirm("Complete '" + db.ToDo[idx][0] + "'?")) {
-      db.ToDo.splice(idx, 1);
-      saveLocal(true);
-      overlay.remove();
-      renderList();
-    }
+    completeToDo(idx);
   };
 }
 
 function openGroceryModal() {
-  const cats = Array.from(new Set(db.Groceries.map(function(r) { return String(r[2] || "").trim(); }).filter(Boolean))).sort();
-  const catOpts = cats.map(function(c) {
-    return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
-  }).join("") + '<option value="__NEW__">+ New Category...</option>';
+  const existingCats = Array.from(new Set(db.Groceries.map(r => String(r[2] || "").trim()).filter(Boolean))).sort();
+  if (!existingCats.length) existingCats.push("Produce", "Dairy", "Meat", "Pantry", "Bathroom");
+  const catOptions = existingCats.map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join("") +
+    '<option value="__NEW__">+ New Category...</option>';
 
-  const modal = document.createElement("div");
-  modal.className = "modal-backdrop";
-  modal.innerHTML =
-    '<div class="modal-box">' +
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML =
+    '<div class="modal-card">' +
       '<h3>Add Grocery Item</h3>' +
-      '<label>Item Name</label>' +
-      '<input type="text" id="gItemInput" placeholder="e.g., Milk">' +
-      '<label>Category</label>' +
-      '<select id="gCatSelect">' + catOpts + '</select>' +
-      '<input type="text" id="gNewCatInput" placeholder="Enter new category..." style="display:' + (cats.length ? 'none' : 'block') + ';">' +
-      '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
-        '<button class="btn btn-ghost btn-sm" id="gCancelBtn">Cancel</button>' +
-        '<button class="btn btn-sm" id="gSaveBtn">Add Item</button>' +
+      '<input type="text" id="grocItemInput" placeholder="Item name (e.g., Milk)">' +
+      '<select id="grocCatSelect">' + catOptions + '</select>' +
+      '<input type="text" id="grocNewCatInput" placeholder="Enter new category name" style="display:none;">' +
+      '<div class="modal-actions">' +
+        '<button class="btn btn-ghost btn-sm" id="grocCancel">Cancel</button>' +
+        '<button class="btn btn-sm" id="grocSave">Add Item</button>' +
       '</div>' +
     '</div>';
-  document.body.appendChild(modal);
+  document.body.appendChild(backdrop);
 
-  const itemIn = modal.querySelector("#gItemInput");
-  const catSel = modal.querySelector("#gCatSelect");
-  const newCatIn = modal.querySelector("#gNewCatInput");
-  itemIn.focus();
+  const itemInput = backdrop.querySelector("#grocItemInput");
+  const catSelect = backdrop.querySelector("#grocCatSelect");
+  const newCatInput = backdrop.querySelector("#grocNewCatInput");
+  itemInput.focus();
 
-  catSel.onchange = function() {
-    newCatIn.style.display = (catSel.value === "__NEW__") ? "block" : "none";
-    if (catSel.value === "__NEW__") newCatIn.focus();
+  catSelect.onchange = () => {
+    newCatInput.style.display = (catSelect.value === "__NEW__") ? "block" : "none";
+    if (catSelect.value === "__NEW__") newCatInput.focus();
   };
-  modal.querySelector("#gCancelBtn").onclick = function() { modal.remove(); };
-  modal.querySelector("#gSaveBtn").onclick = function() {
-    const itemName = itemIn.value.trim();
-    if (!itemName) return;
-    let chosenCat = catSel.value;
-    if (chosenCat === "__NEW__" || !cats.length) chosenCat = newCatIn.value.trim();
-    db.Groceries.push(["FALSE", itemName, chosenCat]);
+  backdrop.querySelector("#grocCancel").onclick = () => backdrop.remove();
+  backdrop.querySelector("#grocSave").onclick = () => {
+    const item = itemInput.value.trim();
+    if (!item) return;
+    const cat = (catSelect.value === "__NEW__") ? newCatInput.value.trim() : catSelect.value;
+    db.Groceries.push(["FALSE", item, cat]);
     saveLocal(true);
-    setupFilterOptions();
-    modal.remove();
+    populateFilterDropdown();
     renderList();
+    backdrop.remove();
   };
 }
 
@@ -754,7 +713,7 @@ function addNewItem() {
     saveLocal(true);
     openCaptureEditor(0);
   } else if (currentTab === "ToDo") {
-    db.ToDo.unshift(["", "Inside", "High", "FALSE", ""]);
+    db.ToDo.unshift(["New Task", "Inside", "High", "FALSE", ""]);
     saveLocal(true);
     openToDoEditor(0);
   } else if (currentTab === "Groceries") {
@@ -762,37 +721,35 @@ function addNewItem() {
   }
 }
 
-function deleteQuickNote(idx, skipRender) {
+function deleteQuickNote(idx) {
   const row = db.QuickNotes[idx];
   if (row && row[0]) db.deletedQuickNoteIds.push(String(row[0]));
   db.QuickNotes.splice(idx, 1);
   saveLocal(true);
-  if (!skipRender) renderList();
+  renderList();
 }
 
-function deleteCapture(idx, skipRender) {
+function deleteCapture(idx) {
   const row = db.NotesCapture[idx];
   if (row && row[0]) db.deletedCaptureIds.push(String(row[0]));
   db.NotesCapture.splice(idx, 1);
   saveLocal(true);
-  if (!skipRender) renderList();
+  renderList();
 }
 
 function completeToDo(idx) {
   const row = db.ToDo[idx];
   if (!row) return;
-  if (confirm("Complete '" + row[0] + "'?")) {
-    db.ToDo.splice(idx, 1);
-    saveLocal(true);
-    renderList();
-  }
+  if (!confirm('Complete "' + row[0] + '"?')) return;
+  db.ToDo.splice(idx, 1);
+  saveLocal(true);
+  renderList();
 }
 
 function completeMaint(idx) {
   const row = db.Maintenance[idx];
   if (!row) return;
-  if (!confirm("Complete '" + row[0] + "'?")) return;
-
+  if (!confirm('Complete "' + row[0] + '"?')) return;
   db.completedMaintItems.push(String(row[0]).trim());
   const interval = parseInt(row[5], 10);
   if (!isNaN(interval) && interval > 0) {
@@ -810,85 +767,69 @@ function completeMaint(idx) {
 }
 
 function toggleGrocery(idx) {
-  const cur = String(db.Groceries[idx][0]).toUpperCase() === "TRUE";
-  db.Groceries[idx][0] = cur ? "FALSE" : "TRUE";
+  db.Groceries[idx][0] = String(db.Groceries[idx][0]).toUpperCase() === "TRUE" ? "FALSE" : "TRUE";
   saveLocal(true);
   renderList();
 }
 
-function checkAllGroceries() {
-  db.Groceries.forEach(function(r) { r[0] = "TRUE"; });
+function setAllGroceries(state) {
+  db.Groceries.forEach(r => {
+    if (String(r[1] || "").trim() !== "" && !String(r[1]).includes("CLEAR ALL")) {
+      r[0] = state ? "TRUE" : "FALSE";
+    }
+  });
   saveLocal(true);
   renderList();
-}
-
-function clearAllGroceries() {
-  db.Groceries.forEach(function(r) { r[0] = "FALSE"; });
-  saveLocal(true);
-  renderList();
-}
-
-function manualSync() {
-  syncNow(true);
 }
 
 async function syncNow(forcePull) {
-  const st = document.getElementById("syncStatus");
   if (isSyncing) {
     pendingResync = true;
     return;
   }
   isSyncing = true;
+  const st = document.getElementById("syncStatus");
   st.textContent = "Syncing...";
 
+  const snapDelQN = [...db.deletedQuickNoteIds];
+  const snapDelCap = [...db.deletedCaptureIds];
+  const snapMaint = [...db.completedMaintItems];
+
   try {
-    if (db.dirty) {
-      const snapDelQN = db.deletedQuickNoteIds.slice();
-      const snapDelCap = db.deletedCaptureIds.slice();
-      const snapMaint = db.completedMaintItems.slice();
-
-      const payload = {
-        action: "syncPhone",
-        pin: APP_PIN,
-        QuickNotes: db.QuickNotes,
-        NotesCapture: db.NotesCapture,
-        ToDo: db.ToDo,
-        Groceries: db.Groceries,
-        deletedQuickNoteIds: snapDelQN,
-        deletedCaptureIds: snapDelCap,
-        completedMaintItems: snapMaint
-      };
-
+    if (db.dirty || snapDelQN.length || snapDelCap.length || snapMaint.length) {
       await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          pin: APP_PIN,
+          action: "syncPhone",
+          QuickNotes: db.QuickNotes,
+          NotesCapture: db.NotesCapture,
+          ToDo: db.ToDo,
+          Groceries: db.Groceries,
+          deletedQuickNoteIds: snapDelQN,
+          deletedCaptureIds: snapDelCap,
+          completedMaintItems: snapMaint
+        })
       });
-
-      db.deletedQuickNoteIds = db.deletedQuickNoteIds.filter(function(id) { return snapDelQN.indexOf(id) === -1; });
-      db.deletedCaptureIds = db.deletedCaptureIds.filter(function(id) { return snapDelCap.indexOf(id) === -1; });
-      db.completedMaintItems = db.completedMaintItems.filter(function(item) { return snapMaint.indexOf(item) === -1; });
-      if (!pendingResync) db.dirty = false;
+      db.deletedQuickNoteIds = db.deletedQuickNoteIds.filter(id => !snapDelQN.includes(id));
+      db.deletedCaptureIds = db.deletedCaptureIds.filter(id => !snapDelCap.includes(id));
+      db.completedMaintItems = db.completedMaintItems.filter(it => !snapMaint.includes(it));
+      db.dirty = false;
     }
 
-    if (!db.dirty || forcePull) {
-      const res = await fetch(API_URL + "?pin=" + encodeURIComponent(APP_PIN) + "&action=loadAll&t=" + Date.now());
-      const fresh = await res.json();
-      if (fresh && !fresh.error) {
-        db.QuickNotes = Array.isArray(fresh.QuickNotes) ? fresh.QuickNotes : [];
-        db.NotesCapture = Array.isArray(fresh.NotesCapture) ? fresh.NotesCapture : [];
-        db.ToDo = Array.isArray(fresh.ToDo) ? fresh.ToDo : [];
-        db.Maintenance = Array.isArray(fresh.Maintenance) ? fresh.Maintenance : [];
-        db.Groceries = Array.isArray(fresh.Groceries) ? fresh.Groceries : [];
-        db.dirty = false;
-        saveLocal(false);
-        setupFilterOptions();
-        renderList();
-      }
+    const res = await fetch(API_URL + "?pin=" + encodeURIComponent(APP_PIN) + "&action=loadAll");
+    const fresh = await res.json();
+    if (fresh && !fresh.error) {
+      if (Array.isArray(fresh.QuickNotes)) db.QuickNotes = fresh.QuickNotes;
+      if (Array.isArray(fresh.NotesCapture)) db.NotesCapture = fresh.NotesCapture;
+      if (Array.isArray(fresh.ToDo)) db.ToDo = fresh.ToDo;
+      if (Array.isArray(fresh.Maintenance)) db.Maintenance = fresh.Maintenance;
+      if (Array.isArray(fresh.Groceries)) db.Groceries = fresh.Groceries;
+      saveLocal(false);
+      populateFilterDropdown();
+      renderList();
     }
-
-    const nowTime = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    st.textContent = "Synced " + nowTime;
+    st.textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   } catch (e) {
     st.textContent = "Offline (Saved locally)";
   } finally {
@@ -900,28 +841,29 @@ async function syncNow(forcePull) {
   }
 }
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function(m) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+  });
+}
+
 document.addEventListener("visibilitychange", function() {
-  if (!document.hidden && !db.dirty) {
-    syncNow(true);
-  }
+  if (document.visibilityState === "visible") syncNow(true);
 });
 
-// Boot sequence
 (function init() {
-  const params = new URLSearchParams(window.location.search);
-  const launchNew = params.get("new");
-  setupFilterOptions();
+  populateFilterDropdown();
   renderList();
-
-  if (launchNew === "quicknote") {
+  const params = new URLSearchParams(window.location.search);
+  const newParam = (params.get("new") || "").toLowerCase();
+  if (newParam === "quicknote") {
     switchTab("QuickNotes");
     addNewItem();
-  } else if (launchNew === "capture") {
+  } else if (newParam === "capture") {
     switchTab("Capture");
     addNewItem();
   }
-
-  syncNow(!db.dirty);
+  syncNow(true);
 })();
 </script>
 </body>
