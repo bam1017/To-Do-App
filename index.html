@@ -79,7 +79,7 @@
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxKg_OS8nXaTWoPpePmUvuvUVXEzvxKt2cb-ZAKL4JabGnss-RIJbr1OoVLfXdPfRj5rg/exec";
 const APP_PIN = "6369";
-const STORAGE_KEY = "todoApp_v18";
+const STORAGE_KEY = "todoApp_v19";
 const CAPTURE_DESTS = ["Notes", "Watchlist", "Wishlist", "Restaurants", "Meals", "Fun", "Gaming", "Music", "Research"];
 const PILL_PALETTE = [
   { bg: "rgba(59,130,246,0.28)", fg: "#93c5fd", bd: "rgba(59,130,246,0.55)" },
@@ -120,6 +120,7 @@ try {
     ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "toDoChanges", "deletedToDoItems", "grocChanges", "completedMaintItems"].forEach(k => {
       if (!Array.isArray(db[k])) db[k] = [];
     });
+    if (db.grocSetAll !== true && db.grocSetAll !== false) db.grocSetAll = null;
   }
 } catch (e) {
   db = defaultState();
@@ -427,10 +428,12 @@ function addNewItem() {
   }
 }
 
-function queueQnUpsert(row) {
-  const id = String(row[0]);
-  db.qnUpserts = db.qnUpserts.filter(r => String(r[0]) !== id);
-  db.qnUpserts.push([...row]);
+function queueUpsert(list, row) {
+  const id = String(row[0] || "").trim();
+  if (!id) return;
+  const idx = list.findIndex(r => String(r[0] || "").trim() === id);
+  if (idx >= 0) list[idx] = [...row];
+  else list.push([...row]);
 }
 
 function openQuickNoteEditor(idx, isNew) {
@@ -456,7 +459,7 @@ function openQuickNoteEditor(idx, isNew) {
     if (!isNew) {
       db.QuickNotes[idx][2] = ta.value;
       db.QuickNotes[idx][1] = formatNow();
-      queueQnUpsert(db.QuickNotes[idx]);
+      queueUpsert(db.qnUpserts, db.QuickNotes[idx]);
       saveLocal(true);
     }
   });
@@ -473,7 +476,7 @@ function openQuickNoteEditor(idx, isNew) {
         row[2] = ta.value;
         row[1] = formatNow();
         db.QuickNotes.unshift(row);
-        queueQnUpsert(row);
+        queueUpsert(db.qnUpserts, row);
         saveLocal(true);
       }
       overlay.remove();
@@ -488,20 +491,14 @@ function openQuickNoteEditor(idx, isNew) {
 }
 
 function deleteQuickNote(idx) {
-  const id = String(db.QuickNotes[idx][0] || "");
+  const id = String(db.QuickNotes[idx][0] || "").trim();
   if (id) {
     db.deletedQuickNoteIds.push(id);
-    db.qnUpserts = db.qnUpserts.filter(r => String(r[0]) !== id);
+    db.qnUpserts = db.qnUpserts.filter(r => String(r[0]).trim() !== id);
   }
   db.QuickNotes.splice(idx, 1);
   saveLocal(true);
   renderList();
-}
-
-function queueCapUpsert(row) {
-  const id = String(row[0]);
-  db.capUpserts = db.capUpserts.filter(r => String(r[0]) !== id);
-  db.capUpserts.push([...row]);
 }
 
 function openCaptureEditor(idx, isNew) {
@@ -534,7 +531,7 @@ function openCaptureEditor(idx, isNew) {
       db.NotesCapture[idx][2] = sel.value;
       db.NotesCapture[idx][3] = ta.value;
       db.NotesCapture[idx][1] = formatNow();
-      queueCapUpsert(db.NotesCapture[idx]);
+      queueUpsert(db.capUpserts, db.NotesCapture[idx]);
       saveLocal(true);
     }
   };
@@ -557,7 +554,7 @@ function openCaptureEditor(idx, isNew) {
         row[3] = ta.value;
         row[1] = formatNow();
         db.NotesCapture.unshift(row);
-        queueCapUpsert(row);
+        queueUpsert(db.capUpserts, row);
         saveLocal(true);
       }
       overlay.remove();
@@ -572,10 +569,10 @@ function openCaptureEditor(idx, isNew) {
 }
 
 function deleteCapture(idx) {
-  const id = String(db.NotesCapture[idx][0] || "");
+  const id = String(db.NotesCapture[idx][0] || "").trim();
   if (id) {
     db.deletedCaptureIds.push(id);
-    db.capUpserts = db.capUpserts.filter(r => String(r[0]) !== id);
+    db.capUpserts = db.capUpserts.filter(r => String(r[0]).trim() !== id);
   }
   db.NotesCapture.splice(idx, 1);
   saveLocal(true);
@@ -689,13 +686,17 @@ function completeMaint(idx) {
   renderList();
 }
 
+function queueGroceryChange(item, checked, category, isNew) {
+  const clean = String(item || "").trim();
+  if (!clean) return;
+  db.grocChanges = db.grocChanges.filter(g => g.item.toLowerCase() !== clean.toLowerCase());
+  db.grocChanges.push({ item: clean, checked: !!checked, category: category || "", isNew: !!isNew });
+}
+
 function toggleGrocery(idx) {
-  const nextVal = String(db.Groceries[idx][0]).toUpperCase() === "TRUE" ? false : true;
-  db.Groceries[idx][0] = nextVal ? "TRUE" : "FALSE";
-  const item = String(db.Groceries[idx][1] || "").trim();
-  const cat = String(db.Groceries[idx][2] || "").trim();
-  db.grocChanges = db.grocChanges.filter(c => c.item.toLowerCase() !== item.toLowerCase());
-  db.grocChanges.push({ item, checked: nextVal, category: cat, isNew: false });
+  const next = String(db.Groceries[idx][0]).toUpperCase() !== "TRUE";
+  db.Groceries[idx][0] = next ? "TRUE" : "FALSE";
+  queueGroceryChange(db.Groceries[idx][1], next, db.Groceries[idx][2], false);
   saveLocal(true);
   renderList();
 }
@@ -704,12 +705,13 @@ function setAllGroceries(state) {
   const label = state ? "check all items" : "clear all checkmarks";
   if (!confirm(`Are you sure you want to ${label}?`)) return;
   db.Groceries.forEach(r => {
-    if (String(r[1] || "").trim() && !String(r[1]).includes("CLEAR ALL")) {
+    const name = String(r[1] || "").trim();
+    if (name && !name.includes("CLEAR ALL")) {
       r[0] = state ? "TRUE" : "FALSE";
     }
   });
-  db.grocSetAll = state;
-  db.grocChanges = db.grocChanges.filter(c => c.isNew);
+  db.grocSetAll = !!state;
+  db.grocChanges = [];
   saveLocal(true);
   renderList();
 }
@@ -748,8 +750,7 @@ function openGroceryModal() {
     if (!item) return;
     const cat = (catSel.value === "__NEW__") ? newCatIn.value.trim() : catSel.value;
     db.Groceries.push(["FALSE", item, cat]);
-    db.grocChanges = db.grocChanges.filter(c => c.item.toLowerCase() !== item.toLowerCase());
-    db.grocChanges.push({ item, checked: false, category: cat, isNew: true });
+    queueGroceryChange(item, false, cat, true);
     saveLocal(true);
     setupFilterDropdown();
     renderList();
@@ -766,34 +767,32 @@ async function pushAndPullSync() {
   const st = document.getElementById("syncStatus");
   st.textContent = "Syncing...";
 
-  const snapQnUp = [...db.qnUpserts];
+  const snapQNUp = [...db.qnUpserts];
   const snapDelQN = [...db.deletedQuickNoteIds];
   const snapCapUp = [...db.capUpserts];
   const snapDelCap = [...db.deletedCaptureIds];
-  const snapDelTD = [...db.deletedToDoItems];
   const snapChangesTD = [...db.toDoChanges];
-  const snapGrocChanges = [...db.grocChanges];
+  const snapDelTD = [...db.deletedToDoItems];
+  const snapGroc = [...db.grocChanges];
   const snapGrocSetAll = db.grocSetAll;
   const snapCompMaint = [...db.completedMaintItems];
 
-  const hasDeltas = snapQnUp.length || snapDelQN.length || snapCapUp.length || snapDelCap.length ||
-                    snapDelTD.length || snapChangesTD.length || snapGrocChanges.length ||
-                    snapGrocSetAll !== null || snapCompMaint.length;
+  const hasChanges = snapQNUp.length || snapDelQN.length || snapCapUp.length || snapDelCap.length || snapChangesTD.length || snapDelTD.length || snapGroc.length || snapGrocSetAll !== null || snapCompMaint.length;
 
   try {
-    if (hasDeltas) {
+    if (hasChanges) {
       await fetch(API_URL, {
         method: "POST",
         body: JSON.stringify({
           pin: APP_PIN,
           action: "syncPhone",
-          qnUpserts: snapQnUp,
+          qnUpserts: snapQNUp,
           deletedQuickNoteIds: snapDelQN,
           capUpserts: snapCapUp,
           deletedCaptureIds: snapDelCap,
-          deletedToDoItems: snapDelTD,
           toDoChanges: snapChangesTD,
-          grocChanges: snapGrocChanges,
+          deletedToDoItems: snapDelTD,
+          grocChanges: snapGroc,
           grocSetAll: snapGrocSetAll,
           completedMaintItems: snapCompMaint
         })
@@ -803,17 +802,17 @@ async function pushAndPullSync() {
     const res = await fetch(`${API_URL}?pin=${APP_PIN}&action=loadAll`);
     const fresh = await res.json();
     if (fresh && !fresh.error) {
-      const sentQnIds = new Set(snapQnUp.map(r => String(r[0])));
-      db.qnUpserts = db.qnUpserts.filter(r => !sentQnIds.has(String(r[0])));
+      const sentQNIds = new Set(snapQNUp.map(r => String(r[0]).trim()));
+      const sentCapIds = new Set(snapCapUp.map(r => String(r[0]).trim()));
+      const sentGrocNames = new Set(snapGroc.map(g => g.item.toLowerCase()));
+
+      db.qnUpserts = db.qnUpserts.filter(r => !sentQNIds.has(String(r[0]).trim()));
       db.deletedQuickNoteIds = db.deletedQuickNoteIds.filter(id => !snapDelQN.includes(id));
-
-      const sentCapIds = new Set(snapCapUp.map(r => String(r[0])));
-      db.capUpserts = db.capUpserts.filter(r => !sentCapIds.has(String(r[0])));
+      db.capUpserts = db.capUpserts.filter(r => !sentCapIds.has(String(r[0]).trim()));
       db.deletedCaptureIds = db.deletedCaptureIds.filter(id => !snapDelCap.includes(id));
-
-      db.deletedToDoItems = db.deletedToDoItems.filter(n => !snapDelTD.includes(n));
       db.toDoChanges = db.toDoChanges.filter(c => !snapChangesTD.includes(c));
-      db.grocChanges = db.grocChanges.filter(c => !snapGrocChanges.includes(c));
+      db.deletedToDoItems = db.deletedToDoItems.filter(n => !snapDelTD.includes(n));
+      db.grocChanges = db.grocChanges.filter(g => !sentGrocNames.has(g.item.toLowerCase()));
       if (db.grocSetAll === snapGrocSetAll) db.grocSetAll = null;
       db.completedMaintItems = db.completedMaintItems.filter(n => !snapCompMaint.includes(n));
 
@@ -821,11 +820,40 @@ async function pushAndPullSync() {
       const delCapSet = new Set(db.deletedCaptureIds);
       const delTDSet = new Set(db.deletedToDoItems.map(s => s.toLowerCase()));
 
-      db.QuickNotes = (fresh.QuickNotes || []).filter(r => !delQNSet.has(String(r[0])));
-      db.NotesCapture = (fresh.NotesCapture || []).filter(r => !delCapSet.has(String(r[0])));
+      const freshQN = (fresh.QuickNotes || []).filter(r => !delQNSet.has(String(r[0]).trim()));
+      const qnMap = new Map(freshQN.map(r => [String(r[0]).trim(), r]));
+      db.qnUpserts.forEach(r => qnMap.set(String(r[0]).trim(), r));
+      db.QuickNotes = Array.from(qnMap.values());
+
+      const freshCap = (fresh.NotesCapture || []).filter(r => !delCapSet.has(String(r[0]).trim()));
+      const capMap = new Map(freshCap.map(r => [String(r[0]).trim(), r]));
+      db.capUpserts.forEach(r => capMap.set(String(r[0]).trim(), r));
+      db.NotesCapture = Array.from(capMap.values());
+
       db.ToDo = (fresh.ToDo || []).filter(r => !delTDSet.has(String(r[0]).trim().toLowerCase()));
       db.Maintenance = fresh.Maintenance || [];
-      db.Groceries = fresh.Groceries || [];
+
+      const freshGroc = fresh.Groceries || [];
+      if (db.grocSetAll !== null) {
+        freshGroc.forEach(r => {
+          const n = String(r[1] || "").trim();
+          if (n && !n.includes("CLEAR ALL")) r[0] = db.grocSetAll ? "TRUE" : "FALSE";
+        });
+      }
+      if (db.grocChanges.length) {
+        const gPending = new Map(db.grocChanges.map(g => [g.item.toLowerCase(), g]));
+        freshGroc.forEach(r => {
+          const key = String(r[1] || "").trim().toLowerCase();
+          if (gPending.has(key)) {
+            r[0] = gPending.get(key).checked ? "TRUE" : "FALSE";
+            gPending.delete(key);
+          }
+        });
+        gPending.forEach(g => {
+          if (g.isNew) freshGroc.push([g.checked ? "TRUE" : "FALSE", g.item, g.category]);
+        });
+      }
+      db.Groceries = freshGroc;
 
       saveLocal(false);
       setupFilterDropdown();
@@ -836,7 +864,7 @@ async function pushAndPullSync() {
     st.textContent = "Offline (Saved locally)";
   } finally {
     isSyncing = false;
-    if (pendingResync) {
+    if (pendingResync || db.qnUpserts.length || db.deletedQuickNoteIds.length || db.capUpserts.length || db.deletedCaptureIds.length || db.toDoChanges.length || db.deletedToDoItems.length || db.grocChanges.length || db.grocSetAll !== null || db.completedMaintItems.length) {
       pendingResync = false;
       pushAndPullSync();
     }
