@@ -49,23 +49,20 @@
   .editor-controls { padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
   .editor-row { display: flex; gap: 8px; }
   .editor-row select { flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px; font-size: 14px; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
-  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
-  .modal-box input, .modal-box select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 15px; }
-  .pin-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .pin-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; width: 100%; max-width: 320px; text-align: center; display: flex; flex-direction: column; gap: 14px; }
-  .pin-card input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 22px; text-align: center; letter-spacing: 6px; outline: none; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  .modal-box input, .modal-box select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 16px; }
+  #pinInput { text-align: center; font-size: 22px; letter-spacing: 6px; }
   .pin-err { color: var(--danger); font-size: 13px; min-height: 18px; }
 </style>
 </head>
 <body>
-<div class="pin-overlay" id="pinOverlay">
-  <div class="pin-card">
-    <div style="font-size:28px;">🔒</div>
+<div class="modal-backdrop" id="pinScreen" style="display:none;">
+  <div class="modal-box">
     <div style="font-weight:700;font-size:18px;">Enter PIN</div>
-    <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="••••" onkeydown="if(event.key==='Enter')submitPin()">
+    <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••">
     <div class="pin-err" id="pinErr"></div>
-    <button class="btn" id="pinSubmitBtn" onclick="submitPin()">Unlock</button>
+    <button type="button" class="btn" id="unlockBtn" style="padding:11px;font-size:15px;">Unlock</button>
   </div>
 </div>
 
@@ -75,28 +72,29 @@
     <div class="status-bar" id="syncStatus">Ready</div>
   </div>
   <div style="display:flex;gap:8px;align-items:center;">
-    <button class="btn btn-ghost btn-sm" onclick="lockApp()" title="Lock App">🔒</button>
-    <button class="btn btn-sm" id="newBtn" onclick="addNewItem()">+ New</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="lockBtn" title="Lock App">🔒</button>
+    <button type="button" class="btn btn-sm" id="newBtn">+ New</button>
   </div>
+</div>
 </header>
 <div class="summary-bar" id="summaryBar"></div>
 <div class="filter-bar" id="filterBar">
-  <input type="text" id="searchInput" placeholder="Search..." oninput="onFilterChange()">
-  <select id="filterSelect" onchange="onFilterChange()" style="display:none;"></select>
+  <input type="text" id="searchInput" placeholder="Search...">
+  <select id="filterSelect" style="display:none;"></select>
 </div>
 <main id="content"></main>
 <nav>
-  <button class="active" data-tab="QuickNotes" onclick="switchTab('QuickNotes', this)">📝<span>Quick Notes</span></button>
-  <button data-tab="Capture" onclick="switchTab('Capture', this)">📥<span>Capture</span></button>
-  <button data-tab="ToDo" onclick="switchTab('ToDo', this)">☑️<span>To Do</span></button>
-  <button data-tab="Maintenance" onclick="switchTab('Maintenance', this)">🔧<span>Maint</span></button>
-  <button data-tab="Groceries" onclick="switchTab('Groceries', this)">🛒<span>Groceries</span></button>
+  <button type="button" class="active" data-tab="QuickNotes">📝<span>Quick Notes</span></button>
+  <button type="button" data-tab="Capture">📥<span>Capture</span></button>
+  <button type="button" data-tab="ToDo">☑️<span>To Do</span></button>
+  <button type="button" data-tab="Maintenance">🔧<span>Maint</span></button>
+  <button type="button" data-tab="Groceries">🛒<span>Groceries</span></button>
 </nav>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxKg_OS8nXaTWoPpePmUvuvUVXEzvxKt2cb-ZAKL4JabGnss-RIJbr1OoVLfXdPfRj5rg/exec";
-const STORAGE_KEY = "todoApp_v23";
-const PIN_KEY = "todoApp_pin_v1";
+const STORAGE_KEY = "todoApp_v24";
+const PIN_KEY = "todoApp_pin_v24";
 const CAPTURE_DESTS = ["Fun", "Gaming", "Meals", "Music", "Notes", "Research", "Restaurants", "Watchlist", "Wishlist"];
 const PILL_PALETTE = [
   { bg: "rgba(59,130,246,0.28)", fg: "#93c5fd", bd: "rgba(59,130,246,0.55)" },
@@ -111,11 +109,11 @@ const PILL_PALETTE = [
   { bg: "rgba(217,70,239,0.28)", fg: "#f0abfc", bd: "rgba(217,70,239,0.55)" }
 ];
 
-let activePin = "";
-try {
-  activePin = localStorage.getItem(PIN_KEY) || "";
-} catch (e) {}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+}
 
+let appPin = localStorage.getItem(PIN_KEY) || "";
 let currentTab = "QuickNotes";
 let searchQuery = "";
 let filterValue = "ALL";
@@ -129,17 +127,17 @@ function defaultState() {
     qnUpserts: [], deletedQuickNoteIds: [],
     capUpserts: [], deletedCaptureIds: [],
     toDoChanges: [], deletedToDoItems: [],
-    completedMaintItems: [],
-    grocChanges: [], grocSetAll: null
+    grocChanges: [], grocSetAll: null,
+    completedMaintItems: []
   };
 }
 
 let db = defaultState();
 try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v19") || "null");
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
   if (saved && typeof saved === "object") {
-    db = Object.assign(defaultState(), saved);
-    ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "toDoChanges", "deletedToDoItems", "completedMaintItems", "grocChanges"].forEach(function(k) {
+    db = { ...defaultState(), ...saved };
+    ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "toDoChanges", "deletedToDoItems", "grocChanges", "completedMaintItems"].forEach(k => {
       if (!Array.isArray(db[k])) db[k] = [];
     });
   }
@@ -147,61 +145,74 @@ try {
   db = defaultState();
 }
 
-function saveLocal(triggerSync) {
-  if (triggerSync === undefined) triggerSync = true;
+function saveLocal(triggerSync = true) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
-  if (triggerSync && activePin) {
+  if (triggerSync && appPin) {
     document.getElementById("syncStatus").textContent = "Saving...";
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(pushAndPullSync, 700);
+    syncTimer = setTimeout(pushAndPullSync, 900);
   }
+}
+
+function showLockScreen(msg = "") {
+  const scr = document.getElementById("pinScreen");
+  const inp = document.getElementById("pinInput");
+  const err = document.getElementById("pinErr");
+  err.textContent = msg;
+  inp.value = "";
+  scr.style.display = "flex";
+  setTimeout(() => inp.focus(), 80);
+}
+
+function lockApp() {
+  appPin = "";
+  localStorage.removeItem(PIN_KEY);
+  showLockScreen("");
 }
 
 async function submitPin() {
   const inp = document.getElementById("pinInput");
-  const errEl = document.getElementById("pinErr");
-  const btn = document.getElementById("pinSubmitBtn");
+  const err = document.getElementById("pinErr");
+  const btn = document.getElementById("unlockBtn");
   const val = inp.value.trim();
   if (!val) {
-    errEl.textContent = "Please enter your PIN.";
+    err.textContent = "Enter your PIN";
     return;
   }
   btn.disabled = true;
   btn.textContent = "Checking...";
-  errEl.textContent = "";
+  err.textContent = "";
   try {
-    const res = await fetch(API_URL + "?pin=" + encodeURIComponent(val) + "&action=loadAll");
+    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(val)}&action=loadAll`);
     const data = await res.json();
     if (data && data.error) {
-      errEl.textContent = "Incorrect PIN.";
+      err.textContent = "Incorrect PIN";
       inp.value = "";
       inp.focus();
     } else if (data) {
-      activePin = val;
-      try { localStorage.setItem(PIN_KEY, val); } catch (e) {}
-      document.getElementById("pinOverlay").style.display = "none";
-      applyFreshServerData(data);
+      appPin = val;
+      localStorage.setItem(PIN_KEY, appPin);
+      document.getElementById("pinScreen").style.display = "none";
+      applyFreshData(data);
+      document.getElementById("syncStatus").textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      handleLaunchParams();
     }
   } catch (e) {
-    if (activePin && val === activePin) {
-      document.getElementById("pinOverlay").style.display = "none";
+    if (localStorage.getItem(STORAGE_KEY)) {
+      appPin = val;
+      localStorage.setItem(PIN_KEY, appPin);
+      document.getElementById("pinScreen").style.display = "none";
+      setupFilterDropdown();
       renderList();
+      document.getElementById("syncStatus").textContent = "Offline (Saved locally)";
+      handleLaunchParams();
     } else {
-      errEl.textContent = "Offline or connection failed.";
+      err.textContent = "Connection error — check internet";
     }
   } finally {
     btn.disabled = false;
     btn.textContent = "Unlock";
   }
-}
-
-function lockApp() {
-  activePin = "";
-  try { localStorage.removeItem(PIN_KEY); } catch (e) {}
-  document.getElementById("pinInput").value = "";
-  document.getElementById("pinErr").textContent = "";
-  document.getElementById("pinOverlay").style.display = "flex";
-  document.getElementById("pinInput").focus();
 }
 
 function formatNow() {
@@ -213,7 +224,7 @@ function formatNow() {
   const ampm = hr >= 12 ? "PM" : "AM";
   hr = hr % 12 || 12;
   const min = String(d.getMinutes()).padStart(2, "0");
-  return mm + "/" + dd + "/" + yy + " " + hr + ":" + min + " " + ampm;
+  return `${mm}/${dd}/${yy} ${hr}:${min} ${ampm}`;
 }
 
 function getDistinctPillStyle(label, orderedList) {
@@ -225,13 +236,11 @@ function getDistinctPillStyle(label, orderedList) {
     idx = sum;
   }
   const p = PILL_PALETTE[Math.abs(idx) % PILL_PALETTE.length];
-  return "background:" + p.bg + ";color:" + p.fg + ";border:1px solid " + p.bd + ";";
+  return `background:${p.bg};color:${p.fg};border:1px solid ${p.bd};`;
 }
 
 function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, function(m) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
-  });
+  return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
 
 function linkifyHtml(text) {
@@ -241,16 +250,14 @@ function linkifyHtml(text) {
 
 function renderDetectedLinks(text, barEl) {
   const matches = String(text || "").match(/https?:\/\/[^\s]+/g) || [];
-  const unique = Array.from(new Set(matches));
+  const unique = [...new Set(matches)];
   if (!unique.length) {
     barEl.style.display = "none";
     barEl.innerHTML = "";
     return;
   }
   barEl.style.display = "flex";
-  barEl.innerHTML = unique.map(function(u) {
-    return '<a class="link-chip" href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer">🔗 ' + escapeHtml(u) + '</a>';
-  }).join("");
+  barEl.innerHTML = unique.map(u => `<a class="link-chip" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(u)}</a>`).join("");
 }
 
 function switchTab(tab, el) {
@@ -258,7 +265,7 @@ function switchTab(tab, el) {
   searchQuery = "";
   filterValue = "ALL";
   document.getElementById("searchInput").value = "";
-  document.querySelectorAll("nav button").forEach(function(b) { b.classList.remove("active"); });
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
   if (el) el.classList.add("active");
   const titles = { QuickNotes: "Quick Notes", Capture: "Notes Capture", ToDo: "To Do", Maintenance: "Maintenance", Groceries: "Groceries" };
   document.getElementById("viewTitle").textContent = titles[tab];
@@ -275,22 +282,22 @@ function setupFilterDropdown() {
     return;
   }
   sel.style.display = "inline-block";
-  const opts = [["ALL", "All"]];
+  let opts = [["ALL", "All"]];
   if (currentTab === "Capture") {
-    CAPTURE_DESTS.forEach(function(d) { opts.push([d, d]); });
+    CAPTURE_DESTS.forEach(d => opts.push([d, d]));
   } else if (currentTab === "ToDo") {
     opts.push(["Now", "Now"], ["Very High", "Very High"], ["High", "High"], ["Medium", "Medium"], ["Low", "Low"], ["Inside", "Inside"], ["Outside", "Outside"]);
   } else if (currentTab === "Maintenance") {
     opts.push(["OVERDUE", "Overdue"], ["SOON", "Due ≤ 30d"], ["OK", "> 30d Left"], ["Inside", "Inside"], ["Outside", "Outside"]);
   } else if (currentTab === "Groceries") {
     opts.push(["UNCHECKED", "Need to Buy"], ["CHECKED", "In Cart"]);
-    const cats = Array.from(new Set(db.Groceries.map(function(r) { return String(r[2] || "").trim(); }).filter(Boolean))).sort();
-    cats.forEach(function(c) { opts.push(["CAT:" + c, c]); });
+    const cats = [...new Set(db.Groceries.map(r => String(r[2] || "").trim()).filter(Boolean))].sort();
+    cats.forEach(c => opts.push(["CAT:" + c, c]));
   }
-  opts.forEach(function(pair) {
+  opts.forEach(([v, lbl]) => {
     const o = document.createElement("option");
-    o.value = pair[0];
-    o.textContent = pair[1];
+    o.value = v;
+    o.textContent = lbl;
     sel.appendChild(o);
   });
 }
@@ -304,28 +311,28 @@ function onFilterChange() {
 function updateSummary() {
   const bar = document.getElementById("summaryBar");
   if (currentTab === "QuickNotes") {
-    bar.textContent = db.QuickNotes.length + " Quick Notes";
+    bar.textContent = `${db.QuickNotes.length} Quick Notes`;
   } else if (currentTab === "Capture") {
-    bar.textContent = db.NotesCapture.length + " Captured Items";
+    bar.textContent = `${db.NotesCapture.length} Captured Items`;
   } else if (currentTab === "ToDo") {
-    const nowC = db.ToDo.filter(function(r) { return String(r[2]).trim() === "Now"; }).length;
-    const vhC = db.ToDo.filter(function(r) { return String(r[2]).trim() === "Very High"; }).length;
-    bar.textContent = nowC + " Now • " + vhC + " Very High • " + db.ToDo.length + " Total Tasks";
+    const nowC = db.ToDo.filter(r => String(r[2]).trim() === "Now").length;
+    const vhC = db.ToDo.filter(r => String(r[2]).trim() === "Very High").length;
+    bar.textContent = `${nowC} Now • ${vhC} Very High • ${db.ToDo.length} Total Tasks`;
   } else if (currentTab === "Maintenance") {
     let over = 0, soon = 0;
-    db.Maintenance.forEach(function(r) {
+    db.Maintenance.forEach(r => {
       const s = String(r[2] || "").toLowerCase();
-      if (s.indexOf("overdue") !== -1 || s === "today") over++;
+      if (s.includes("overdue") || s === "today") over++;
       else {
         const n = parseInt(s, 10);
         if (!isNaN(n) && n <= 30) soon++;
       }
     });
-    bar.textContent = over + " Overdue • " + soon + " Due ≤ 30d • " + db.Maintenance.length + " Total";
+    bar.textContent = `${over} Overdue • ${soon} Due ≤ 30d • ${db.Maintenance.length} Total`;
   } else if (currentTab === "Groceries") {
-    const valid = db.Groceries.filter(function(r) { return String(r[1] || "").trim() !== "" && String(r[1]).indexOf("CLEAR ALL") === -1; });
-    const inCart = valid.filter(function(r) { return String(r[0]).toUpperCase() === "TRUE"; }).length;
-    bar.textContent = (valid.length - inCart) + " Need • " + inCart + " In Cart • " + valid.length + " Total";
+    const valid = db.Groceries.filter(r => String(r[1] || "").trim() !== "" && !String(r[1]).includes("CLEAR ALL"));
+    const inCart = valid.filter(r => String(r[0]).toUpperCase() === "TRUE").length;
+    bar.textContent = `${valid.length - inCart} Need • ${inCart} In Cart • ${valid.length} Total`;
   }
 }
 
@@ -338,63 +345,58 @@ function renderList() {
   main.appendChild(wrap);
 
   if (currentTab === "QuickNotes") {
-    const filtered = db.QuickNotes.map(function(r, i) { return { r: r, i: i }; })
-      .filter(function(obj) { return !searchQuery || String(obj.r[2] || "").toLowerCase().indexOf(searchQuery) !== -1; });
-    if (!filtered.length) wrap.innerHTML = '<p style="color:var(--muted);text-align:center;">No notes found.</p>';
-    filtered.forEach(function(obj) {
-      const r = obj.r, i = obj.i;
+    const filtered = db.QuickNotes.map((r, i) => ({ r, i }))
+      .filter(({ r }) => !searchQuery || String(r[2] || "").toLowerCase().includes(searchQuery));
+    if (!filtered.length) wrap.innerHTML = `<p style="color:var(--muted);text-align:center;">No notes found.</p>`;
+    filtered.forEach(({ r, i }) => {
       const text = String(r[2] || "");
-      const lines = text.split("
-");
+      const lines = text.split("\n");
       const title = lines[0] || "Empty note";
-      const rest = lines.slice(1).join("
-").trim();
+      const rest = lines.slice(1).join("\n").trim();
       const card = document.createElement("div");
       card.className = "card";
-      card.innerHTML =
-        '<div style="flex:1;cursor:pointer;min-width:0;" onclick="openQuickNoteEditor(' + i + ', false)">' +
-          '<div style="font-weight:600;word-break:break-word;">' + linkifyHtml(title) + '</div>' +
-          (rest ? '<div class="white-notes">' + linkifyHtml(rest) + '</div>' : '') +
-          (r[1] ? '<div class="meta-ts">' + escapeHtml(r[1]) + '</div>' : '') +
-        '</div>' +
-        '<button class="btn btn-danger btn-sm" onclick="deleteQuickNote(' + i + ')">✕</button>';
+      card.innerHTML = `
+        <div style="flex:1;cursor:pointer;min-width:0;">
+          <div style="font-weight:600;word-break:break-word;">${linkifyHtml(title)}</div>
+          ${rest ? `<div class="white-notes">${linkifyHtml(rest)}</div>` : ""}
+          ${r[1] ? `<div class="meta-ts">${escapeHtml(r[1])}</div>` : ""}
+        </div>
+        <button type="button" class="btn btn-danger btn-sm">✕</button>`;
+      card.firstElementChild.onclick = () => openQuickNoteEditor(i, false);
+      card.lastElementChild.onclick = () => deleteQuickNote(i);
       wrap.appendChild(card);
     });
   } else if (currentTab === "Capture") {
-    const filtered = db.NotesCapture.map(function(r, i) { return { r: r, i: i }; })
-      .filter(function(obj) {
-        return (filterValue === "ALL" || String(obj.r[2]).trim() === filterValue) &&
-               (!searchQuery || String(obj.r[3] || "").toLowerCase().indexOf(searchQuery) !== -1);
-      });
-    if (!filtered.length) wrap.innerHTML = '<p style="color:var(--muted);text-align:center;">No captured items found.</p>';
-    filtered.forEach(function(obj) {
-      const r = obj.r, i = obj.i;
+    const filtered = db.NotesCapture.map((r, i) => ({ r, i }))
+      .filter(({ r }) => (filterValue === "ALL" || String(r[2]).trim() === filterValue) && (!searchQuery || String(r[3] || "").toLowerCase().includes(searchQuery)));
+    if (!filtered.length) wrap.innerHTML = `<p style="color:var(--muted);text-align:center;">No captured items found.</p>`;
+    filtered.forEach(({ r, i }) => {
       const dest = String(r[2] || "Notes").trim();
       const pillStyle = getDistinctPillStyle(dest, CAPTURE_DESTS);
       const card = document.createElement("div");
       card.className = "card";
-      card.innerHTML =
-        '<div style="flex:1;cursor:pointer;min-width:0;" onclick="openCaptureEditor(' + i + ', false)">' +
-          '<span class="badge" style="' + pillStyle + '">' + escapeHtml(dest) + '</span>' +
-          '<div class="white-notes">' + linkifyHtml(r[3] || "") + '</div>' +
-          (r[1] ? '<div class="meta-ts">' + escapeHtml(r[1]) + '</div>' : '') +
-        '</div>' +
-        '<button class="btn btn-danger btn-sm" onclick="deleteCapture(' + i + ')">✕</button>';
+      card.innerHTML = `
+        <div style="flex:1;cursor:pointer;min-width:0;">
+          <span class="badge" style="${pillStyle}">${escapeHtml(dest)}</span>
+          <div class="white-notes">${linkifyHtml(r[3] || "")}</div>
+          ${r[1] ? `<div class="meta-ts">${escapeHtml(r[1])}</div>` : ""}
+        </div>
+        <button type="button" class="btn btn-danger btn-sm">✕</button>`;
+      card.firstElementChild.onclick = () => openCaptureEditor(i, false);
+      card.lastElementChild.onclick = () => deleteCapture(i);
       wrap.appendChild(card);
     });
   } else if (currentTab === "ToDo") {
-    const filtered = db.ToDo.map(function(r, i) { return { r: r, i: i }; })
-      .filter(function(obj) {
-        const r = obj.r;
+    const filtered = db.ToDo.map((r, i) => ({ r, i }))
+      .filter(({ r }) => {
         const st = String(r[2] || "").trim();
         const tp = String(r[1] || "").trim();
         if (filterValue !== "ALL" && st !== filterValue && tp !== filterValue) return false;
-        if (searchQuery && String(r[0] || "").toLowerCase().indexOf(searchQuery) === -1 && String(r[4] || "").toLowerCase().indexOf(searchQuery) === -1) return false;
+        if (searchQuery && !String(r[0] || "").toLowerCase().includes(searchQuery) && !String(r[4] || "").toLowerCase().includes(searchQuery)) return false;
         return true;
       });
-    if (!filtered.length) wrap.innerHTML = '<p style="color:var(--muted);text-align:center;">No tasks found.</p>';
-    filtered.forEach(function(obj) {
-      const r = obj.r, i = obj.i;
+    if (!filtered.length) wrap.innerHTML = `<p style="color:var(--muted);text-align:center;">No tasks found.</p>`;
+    filtered.forEach(({ r, i }) => {
       const item = String(r[0] || "");
       const type = String(r[1] || "").trim();
       const status = String(r[2] || "").trim();
@@ -403,35 +405,35 @@ function renderList() {
       const tClass = type.toLowerCase() === "outside" ? "t-outside" : "t-inside";
       const card = document.createElement("div");
       card.className = "card";
-      card.innerHTML =
-        '<div style="flex:1;cursor:pointer;min-width:0;" onclick="openToDoEditor(' + i + ', false)">' +
-          '<div style="font-weight:600;word-break:break-word;">' + linkifyHtml(item) + '</div>' +
-          (status ? '<div style="margin-top:5px;"><span class="badge ' + pClass + '">' + escapeHtml(status) + '</span></div>' : '') +
-          (type ? '<div style="margin-top:5px;"><span class="badge ' + tClass + '">' + escapeHtml(type) + '</span></div>' : '') +
-          (notes ? '<div class="white-notes">' + linkifyHtml(notes) + '</div>' : '') +
-        '</div>' +
-        '<button class="btn btn-ok btn-sm" onclick="completeToDo(' + i + ')">✓</button>';
+      card.innerHTML = `
+        <div style="flex:1;cursor:pointer;min-width:0;">
+          <div style="font-weight:600;word-break:break-word;">${linkifyHtml(item)}</div>
+          ${status ? `<div style="margin-top:5px;"><span class="badge ${pClass}">${escapeHtml(status)}</span></div>` : ""}
+          ${type ? `<div style="margin-top:5px;"><span class="badge ${tClass}">${escapeHtml(type)}</span></div>` : ""}
+          ${notes ? `<div class="white-notes">${linkifyHtml(notes)}</div>` : ""}
+        </div>
+        <button type="button" class="btn btn-ok btn-sm">✓</button>`;
+      card.firstElementChild.onclick = () => openToDoEditor(i, false);
+      card.lastElementChild.onclick = () => completeToDo(i);
       wrap.appendChild(card);
     });
   } else if (currentTab === "Maintenance") {
-    const filtered = db.Maintenance.map(function(r, i) { return { r: r, i: i }; })
-      .filter(function(obj) {
-        const r = obj.r;
+    const filtered = db.Maintenance.map((r, i) => ({ r, i }))
+      .filter(({ r }) => {
         const st = String(r[2] || "").toLowerCase();
         const tp = String(r[1] || "").trim();
-        const isOver = st.indexOf("overdue") !== -1 || st === "today";
+        const isOver = st.includes("overdue") || st === "today";
         const n = parseInt(st, 10);
         const isSoon = !isOver && !isNaN(n) && n <= 30;
         if (filterValue === "OVERDUE" && !isOver) return false;
         if (filterValue === "SOON" && !isSoon) return false;
         if (filterValue === "OK" && (isOver || isSoon)) return false;
         if ((filterValue === "Inside" || filterValue === "Outside") && tp !== filterValue) return false;
-        if (searchQuery && String(r[0] || "").toLowerCase().indexOf(searchQuery) === -1 && String(r[7] || "").toLowerCase().indexOf(searchQuery) === -1) return false;
+        if (searchQuery && !String(r[0] || "").toLowerCase().includes(searchQuery) && !String(r[7] || "").toLowerCase().includes(searchQuery)) return false;
         return true;
       });
-    if (!filtered.length) wrap.innerHTML = '<p style="color:var(--muted);text-align:center;">No maintenance items found.</p>';
-    filtered.forEach(function(obj) {
-      const r = obj.r, i = obj.i;
+    if (!filtered.length) wrap.innerHTML = `<p style="color:var(--muted);text-align:center;">No maintenance items found.</p>`;
+    filtered.forEach(({ r, i }) => {
       const item = String(r[0] || "");
       const type = String(r[1] || "").trim();
       const status = String(r[2] || "").trim();
@@ -439,7 +441,7 @@ function renderList() {
       const notes = String(r[7] || "").trim();
       const lower = status.toLowerCase();
       let bClass = "b-green";
-      if (lower.indexOf("overdue") !== -1 || lower === "today") bClass = "b-red";
+      if (lower.includes("overdue") || lower === "today") bClass = "b-red";
       else {
         const days = parseInt(lower, 10);
         if (!isNaN(days) && days <= 30) bClass = "b-yellow";
@@ -447,60 +449,62 @@ function renderList() {
       const tClass = type.toLowerCase() === "outside" ? "t-outside" : "t-inside";
       const card = document.createElement("div");
       card.className = "card";
-      card.innerHTML =
-        '<div style="flex:1;min-width:0;">' +
-          '<div style="font-weight:600;word-break:break-word;">' + escapeHtml(item) + '</div>' +
-          '<div style="margin-top:5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-            (status ? '<span class="badge ' + bClass + '">' + escapeHtml(status) + '</span>' : '') +
-            (due ? '<span style="color:#ffffff;font-size:13px;">Due: ' + escapeHtml(due) + '</span>' : '') +
-          '</div>' +
-          (type ? '<div style="margin-top:5px;"><span class="badge ' + tClass + '">' + escapeHtml(type) + '</span></div>' : '') +
-          (notes ? '<div class="white-notes">' + linkifyHtml(notes) + '</div>' : '') +
-        '</div>' +
-        '<button class="btn btn-ok btn-sm" onclick="completeMaint(' + i + ')">✓</button>';
+      card.innerHTML = `
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:600;word-break:break-word;">${escapeHtml(item)}</div>
+          <div style="margin-top:5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${status ? `<span class="badge ${bClass}">${escapeHtml(status)}</span>` : ""}
+            ${due ? `<span style="color:#ffffff;font-size:13px;">Due: ${escapeHtml(due)}</span>` : ""}
+          </div>
+          ${type ? `<div style="margin-top:5px;"><span class="badge ${tClass}">${escapeHtml(type)}</span></div>` : ""}
+          ${notes ? `<div class="white-notes">${linkifyHtml(notes)}</div>` : ""}
+        </div>
+        <button type="button" class="btn btn-ok btn-sm">✓</button>`;
+      card.lastElementChild.onclick = () => completeMaint(i);
       wrap.appendChild(card);
     });
   } else if (currentTab === "Groceries") {
     const actions = document.createElement("div");
     actions.style.cssText = "display:flex;gap:8px;margin-bottom:10px;";
-    actions.innerHTML =
-      '<button class="btn btn-ok btn-sm" style="flex:1;" onclick="setAllGroceries(true)">☑ Check All</button>' +
-      '<button class="btn btn-sm" style="flex:1;" onclick="setAllGroceries(false)">↻ Clear All Checkmarks</button>';
+    actions.innerHTML = `
+      <button type="button" class="btn btn-ok btn-sm" style="flex:1;">☑ Check All</button>
+      <button type="button" class="btn btn-sm" style="flex:1;">↻ Clear All Checkmarks</button>`;
+    actions.children[0].onclick = () => setAllGroceries(true);
+    actions.children[1].onclick = () => setAllGroceries(false);
     wrap.appendChild(actions);
 
-    const allCats = Array.from(new Set(db.Groceries.map(function(r) { return String(r[2] || "").trim(); }).filter(Boolean))).sort();
-    const filtered = db.Groceries.map(function(r, i) { return { r: r, i: i }; })
-      .filter(function(obj) {
-        const r = obj.r;
+    const allCats = [...new Set(db.Groceries.map(r => String(r[2] || "").trim()).filter(Boolean))].sort();
+    const filtered = db.Groceries.map((r, i) => ({ r, i }))
+      .filter(({ r }) => {
         const name = String(r[1] || "").trim();
-        if (!name || name.indexOf("CLEAR ALL") !== -1) return false;
+        if (!name || name.includes("CLEAR ALL")) return false;
         const checked = String(r[0]).toUpperCase() === "TRUE";
         const cat = String(r[2] || "").trim();
         if (filterValue === "UNCHECKED" && checked) return false;
         if (filterValue === "CHECKED" && !checked) return false;
-        if (filterValue.indexOf("CAT:") === 0 && cat !== filterValue.slice(4)) return false;
-        if (searchQuery && name.toLowerCase().indexOf(searchQuery) === -1 && cat.toLowerCase().indexOf(searchQuery) === -1) return false;
+        if (filterValue.startsWith("CAT:") && cat !== filterValue.slice(4)) return false;
+        if (searchQuery && !name.toLowerCase().includes(searchQuery) && !cat.toLowerCase().includes(searchQuery)) return false;
         return true;
       })
-      .sort(function(a, b) {
+      .sort((a, b) => {
         const ca = String(a.r[0]).toUpperCase() === "TRUE" ? 1 : 0;
         const cb = String(b.r[0]).toUpperCase() === "TRUE" ? 1 : 0;
         if (ca !== cb) return ca - cb;
         return String(a.r[2] || "").localeCompare(String(b.r[2] || "")) || String(a.r[1] || "").localeCompare(String(b.r[1] || ""));
       });
 
-    filtered.forEach(function(obj) {
-      const r = obj.r, i = obj.i;
+    filtered.forEach(({ r, i }) => {
       const checked = String(r[0]).toUpperCase() === "TRUE";
       const name = String(r[1] || "");
       const cat = String(r[2] || "").trim();
       const pillStyle = cat ? getDistinctPillStyle(cat, allCats) : "";
       const row = document.createElement("div");
       row.className = "groc-row " + (checked ? "groc-checked" : "groc-unchecked");
-      row.innerHTML =
-        '<input type="checkbox" class="row-check" ' + (checked ? "checked" : "") + ' onchange="toggleGrocery(' + i + ')">' +
-        '<div style="font-weight:600;word-break:break-word;">' + escapeHtml(name) + '</div>' +
-        (cat ? '<span class="badge" style="' + pillStyle + '">' + escapeHtml(cat) + '</span>' : '<span></span>');
+      row.innerHTML = `
+        <input type="checkbox" class="row-check" ${checked ? "checked" : ""}>
+        <div style="font-weight:600;word-break:break-word;">${escapeHtml(name)}</div>
+        ${cat ? `<span class="badge" style="${pillStyle}">${escapeHtml(cat)}</span>` : "<span></span>"}`;
+      row.firstElementChild.onchange = () => toggleGrocery(i);
       wrap.appendChild(row);
     });
   }
@@ -513,57 +517,56 @@ function addNewItem() {
   else if (currentTab === "Groceries") openGroceryModal();
 }
 
+function upsertQueue(arr, row) {
+  const id = String(row[0]);
+  const pos = arr.findIndex(r => String(r[0]) === id);
+  if (pos >= 0) arr[pos] = [...row];
+  else arr.push([...row]);
+}
+
 function openQuickNoteEditor(idx, isNew) {
-  const row = isNew ? [Math.random().toString(36).slice(2, 10), formatNow(), ""] : db.QuickNotes[idx].slice();
+  const row = isNew ? [Math.random().toString(36).slice(2, 10), formatNow(), ""] : [...db.QuickNotes[idx]];
   const overlay = document.createElement("div");
   overlay.className = "full-editor";
-  overlay.innerHTML =
-    '<header>' +
-      '<button class="btn btn-ghost btn-sm" id="leftBtn">' + (isNew ? "Cancel" : "← Done") + '</button>' +
-      '<span style="font-size:13px;color:var(--muted);">' + (isNew ? "New Quick Note" : "Edit Quick Note") + '</span>' +
-      (isNew ? '<button class="btn btn-sm" id="saveNewBtn">Save</button>' : '<button class="btn btn-danger btn-sm" id="delBtn">Delete</button>') +
-    '</header>' +
-    '<div class="link-bar" id="linkBar" style="display:none;"></div>' +
-    '<textarea id="edArea" placeholder="Write your note...">' + escapeHtml(row[2] || "") + '</textarea>';
+  overlay.innerHTML = `
+    <header>
+      <button type="button" class="btn btn-ghost btn-sm" id="leftBtn">${isNew ? "Cancel" : "← Done"}</button>
+      <span style="font-size:13px;color:var(--muted);">${isNew ? "New Quick Note" : "Edit Quick Note"}</span>
+      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button type="button" class="btn btn-danger btn-sm" id="delBtn">Delete</button>`}
+    </header>
+    <div class="link-bar" id="linkBar" style="display:none;"></div>
+    <textarea id="edArea" placeholder="Write your note...">${escapeHtml(row[2] || "")}</textarea>`;
   document.body.appendChild(overlay);
   const ta = overlay.querySelector("#edArea");
   const lb = overlay.querySelector("#linkBar");
   renderDetectedLinks(ta.value, lb);
   ta.focus();
 
-  ta.addEventListener("input", function() {
+  ta.addEventListener("input", () => {
     renderDetectedLinks(ta.value, lb);
     if (!isNew) {
       db.QuickNotes[idx][2] = ta.value;
       db.QuickNotes[idx][1] = formatNow();
-      db.qnUpserts = db.qnUpserts.filter(function(u) { return String(u[0]) !== String(db.QuickNotes[idx][0]); });
-      db.qnUpserts.push(db.QuickNotes[idx].slice());
+      upsertQueue(db.qnUpserts, db.QuickNotes[idx]);
       saveLocal(true);
     }
   });
 
-  overlay.querySelector("#leftBtn").onclick = function() {
-    overlay.remove();
-    renderList();
-  };
-
+  overlay.querySelector("#leftBtn").onclick = () => { overlay.remove(); renderList(); };
   if (isNew) {
-    overlay.querySelector("#saveNewBtn").onclick = function() {
+    overlay.querySelector("#saveNewBtn").onclick = () => {
       if (ta.value.trim()) {
         row[2] = ta.value;
         row[1] = formatNow();
         db.QuickNotes.unshift(row);
-        db.qnUpserts.push(row.slice());
+        upsertQueue(db.qnUpserts, row);
         saveLocal(true);
       }
       overlay.remove();
       renderList();
     };
   } else {
-    overlay.querySelector("#delBtn").onclick = function() {
-      deleteQuickNote(idx);
-      overlay.remove();
-    };
+    overlay.querySelector("#delBtn").onclick = () => { deleteQuickNote(idx); overlay.remove(); };
   }
 }
 
@@ -571,7 +574,7 @@ function deleteQuickNote(idx) {
   const id = String(db.QuickNotes[idx][0] || "");
   if (id) {
     db.deletedQuickNoteIds.push(id);
-    db.qnUpserts = db.qnUpserts.filter(function(u) { return String(u[0]) !== id; });
+    db.qnUpserts = db.qnUpserts.filter(r => String(r[0]) !== id);
   }
   db.QuickNotes.splice(idx, 1);
   saveLocal(true);
@@ -579,21 +582,19 @@ function deleteQuickNote(idx) {
 }
 
 function openCaptureEditor(idx, isNew) {
-  const row = isNew ? [Math.random().toString(36).slice(2, 10), formatNow(), "Notes", ""] : db.NotesCapture[idx].slice();
-  const optionsHtml = CAPTURE_DESTS.map(function(d) {
-    return '<option value="' + d + '" ' + (d === row[2] ? "selected" : "") + '>' + d + '</option>';
-  }).join("");
+  const row = isNew ? [Math.random().toString(36).slice(2, 10), formatNow(), "Notes", ""] : [...db.NotesCapture[idx]];
+  const optionsHtml = CAPTURE_DESTS.map(d => `<option value="${d}" ${d === row[2] ? "selected" : ""}>${d}</option>`).join("");
   const overlay = document.createElement("div");
   overlay.className = "full-editor";
-  overlay.innerHTML =
-    '<header>' +
-      '<button class="btn btn-ghost btn-sm" id="leftBtn">' + (isNew ? "Cancel" : "← Done") + '</button>' +
-      '<span style="font-size:13px;color:var(--muted);">' + (isNew ? "New Capture" : "Edit Capture") + '</span>' +
-      (isNew ? '<button class="btn btn-sm" id="saveNewBtn">Save</button>' : '<button class="btn btn-danger btn-sm" id="delBtn">Delete</button>') +
-    '</header>' +
-    '<div class="editor-controls"><div class="editor-row"><select id="destSel">' + optionsHtml + '</select></div></div>' +
-    '<div class="link-bar" id="linkBar" style="display:none;"></div>' +
-    '<textarea id="edArea" placeholder="Paste link or type note...">' + escapeHtml(row[3] || "") + '</textarea>';
+  overlay.innerHTML = `
+    <header>
+      <button type="button" class="btn btn-ghost btn-sm" id="leftBtn">${isNew ? "Cancel" : "← Done"}</button>
+      <span style="font-size:13px;color:var(--muted);">${isNew ? "New Capture" : "Edit Capture"}</span>
+      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button type="button" class="btn btn-danger btn-sm" id="delBtn">Delete</button>`}
+    </header>
+    <div class="editor-controls"><div class="editor-row"><select id="destSel">${optionsHtml}</select></div></div>
+    <div class="link-bar" id="linkBar" style="display:none;"></div>
+    <textarea id="edArea" placeholder="Paste link or type note...">${escapeHtml(row[3] || "")}</textarea>`;
   document.body.appendChild(overlay);
   const ta = overlay.querySelector("#edArea");
   const sel = overlay.querySelector("#destSel");
@@ -601,45 +602,34 @@ function openCaptureEditor(idx, isNew) {
   renderDetectedLinks(ta.value, lb);
   ta.focus();
 
-  function updateExisting() {
+  const updateExisting = () => {
     if (!isNew) {
       db.NotesCapture[idx][2] = sel.value;
       db.NotesCapture[idx][3] = ta.value;
       db.NotesCapture[idx][1] = formatNow();
-      db.capUpserts = db.capUpserts.filter(function(u) { return String(u[0]) !== String(db.NotesCapture[idx][0]); });
-      db.capUpserts.push(db.NotesCapture[idx].slice());
+      upsertQueue(db.capUpserts, db.NotesCapture[idx]);
       saveLocal(true);
     }
-  }
-  sel.addEventListener("change", updateExisting);
-  ta.addEventListener("input", function() {
-    renderDetectedLinks(ta.value, lb);
-    updateExisting();
-  });
-
-  overlay.querySelector("#leftBtn").onclick = function() {
-    overlay.remove();
-    renderList();
   };
+  sel.addEventListener("change", updateExisting);
+  ta.addEventListener("input", () => { renderDetectedLinks(ta.value, lb); updateExisting(); });
+  overlay.querySelector("#leftBtn").onclick = () => { overlay.remove(); renderList(); };
 
   if (isNew) {
-    overlay.querySelector("#saveNewBtn").onclick = function() {
+    overlay.querySelector("#saveNewBtn").onclick = () => {
       if (ta.value.trim()) {
         row[2] = sel.value;
         row[3] = ta.value;
         row[1] = formatNow();
         db.NotesCapture.unshift(row);
-        db.capUpserts.push(row.slice());
+        upsertQueue(db.capUpserts, row);
         saveLocal(true);
       }
       overlay.remove();
       renderList();
     };
   } else {
-    overlay.querySelector("#delBtn").onclick = function() {
-      deleteCapture(idx);
-      overlay.remove();
-    };
+    overlay.querySelector("#delBtn").onclick = () => { deleteCapture(idx); overlay.remove(); };
   }
 }
 
@@ -647,7 +637,7 @@ function deleteCapture(idx) {
   const id = String(db.NotesCapture[idx][0] || "");
   if (id) {
     db.deletedCaptureIds.push(id);
-    db.capUpserts = db.capUpserts.filter(function(u) { return String(u[0]) !== id; });
+    db.capUpserts = db.capUpserts.filter(r => String(r[0]) !== id);
   }
   db.NotesCapture.splice(idx, 1);
   saveLocal(true);
@@ -655,30 +645,30 @@ function deleteCapture(idx) {
 }
 
 function openToDoEditor(idx, isNew) {
-  const row = isNew ? ["", "Inside", "High", "FALSE", ""] : db.ToDo[idx].slice();
+  const row = isNew ? ["", "Inside", "High", "FALSE", ""] : [...db.ToDo[idx]];
   const origName = row[0];
   const priorities = ["Now", "Very High", "High", "Medium", "Low"];
-  const prioHtml = priorities.map(function(p) {
-    return '<option value="' + p + '" ' + (p === (row[2] || "High") ? "selected" : "") + '>' + p + '</option>';
-  }).join("");
+  const prioHtml = priorities.map(p => `<option value="${p}" ${p === (row[2] || "High") ? "selected" : ""}>${p}</option>`).join("");
   const overlay = document.createElement("div");
   overlay.className = "full-editor";
-  overlay.innerHTML =
-    '<header>' +
-      '<button class="btn btn-ghost btn-sm" id="leftBtn">' + (isNew ? "Cancel" : "← Done") + '</button>' +
-      '<span style="font-size:13px;color:var(--muted);">' + (isNew ? "New To Do" : "Edit To Do") + '</span>' +
-      (isNew ? '<button class="btn btn-sm" id="saveNewBtn">Save</button>' : '<button class="btn btn-ok btn-sm" id="compBtn">✓ Complete</button>') +
-    '</header>' +
-    '<div class="editor-controls"><div class="editor-row">' +
-      '<select id="typeSel">' +
-        '<option value="Inside" ' + (row[1] === "Inside" ? "selected" : "") + '>Inside</option>' +
-        '<option value="Outside" ' + (row[1] === "Outside" ? "selected" : "") + '>Outside</option>' +
-      '</select>' +
-      '<select id="prioSel">' + prioHtml + '</select>' +
-    '</div></div>' +
-    '<div class="link-bar" id="linkBar" style="display:none;"></div>' +
-    '<textarea id="taskArea" style="flex:0 0 130px;border-bottom:1px solid var(--border);" placeholder="Task name...">' + escapeHtml(row[0] || "") + '</textarea>' +
-    '<textarea id="notesArea" placeholder="Notes (optional)...">' + escapeHtml(row[4] || "") + '</textarea>';
+  overlay.innerHTML = `
+    <header>
+      <button type="button" class="btn btn-ghost btn-sm" id="leftBtn">${isNew ? "Cancel" : "← Done"}</button>
+      <span style="font-size:13px;color:var(--muted);">${isNew ? "New To Do" : "Edit To Do"}</span>
+      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button type="button" class="btn btn-ok btn-sm" id="compBtn">✓ Complete</button>`}
+    </header>
+    <div class="editor-controls">
+      <div class="editor-row">
+        <select id="typeSel">
+          <option value="Inside" ${row[1] === "Inside" ? "selected" : ""}>Inside</option>
+          <option value="Outside" ${row[1] === "Outside" ? "selected" : ""}>Outside</option>
+        </select>
+        <select id="prioSel">${prioHtml}</select>
+      </div>
+    </div>
+    <div class="link-bar" id="linkBar" style="display:none;"></div>
+    <textarea id="taskArea" style="flex:0 0 130px;border-bottom:1px solid var(--border);" placeholder="Task name...">${escapeHtml(row[0] || "")}</textarea>
+    <textarea id="notesArea" placeholder="Notes (optional)...">${escapeHtml(row[4] || "")}</textarea>`;
   document.body.appendChild(overlay);
 
   const taskTa = overlay.querySelector("#taskArea");
@@ -687,39 +677,30 @@ function openToDoEditor(idx, isNew) {
   const prioSel = overlay.querySelector("#prioSel");
   const lb = overlay.querySelector("#linkBar");
 
-  function refreshLinks() { renderDetectedLinks(taskTa.value + "
-" + notesTa.value, lb); }
+  const refreshLinks = () => renderDetectedLinks(taskTa.value + "\n" + notesTa.value, lb);
   refreshLinks();
   taskTa.focus();
 
-  function recordChange() {
+  const recordChange = () => {
     const cleanTask = taskTa.value.trim();
     if (!cleanTask) return;
-    const updated = [cleanTask, typeSel.value, prioSel.value, "FALSE", notesTa.value];
-    if (!isNew) db.ToDo[idx] = updated;
-    db.toDoChanges = db.toDoChanges.filter(function(c) {
-      return c.origName.toLowerCase() !== origName.toLowerCase() && c.item.toLowerCase() !== cleanTask.toLowerCase();
-    });
+    if (!isNew) db.ToDo[idx] = [cleanTask, typeSel.value, prioSel.value, "FALSE", notesTa.value];
+    db.toDoChanges = db.toDoChanges.filter(c => c.origName.toLowerCase() !== origName.toLowerCase() && c.item.toLowerCase() !== cleanTask.toLowerCase());
     db.toDoChanges.push({ origName: origName || cleanTask, item: cleanTask, type: typeSel.value, status: prioSel.value, notes: notesTa.value });
     saveLocal(true);
-  }
-
-  taskTa.addEventListener("input", function() { refreshLinks(); if (!isNew) recordChange(); });
-  notesTa.addEventListener("input", function() { refreshLinks(); if (!isNew) recordChange(); });
-  typeSel.addEventListener("change", function() { if (!isNew) recordChange(); });
-  prioSel.addEventListener("change", function() { if (!isNew) recordChange(); });
-
-  overlay.querySelector("#leftBtn").onclick = function() {
-    overlay.remove();
-    renderList();
   };
 
+  taskTa.addEventListener("input", () => { refreshLinks(); if (!isNew) recordChange(); });
+  notesTa.addEventListener("input", () => { refreshLinks(); if (!isNew) recordChange(); });
+  typeSel.addEventListener("change", () => { if (!isNew) recordChange(); });
+  prioSel.addEventListener("change", () => { if (!isNew) recordChange(); });
+
+  overlay.querySelector("#leftBtn").onclick = () => { overlay.remove(); renderList(); };
   if (isNew) {
-    overlay.querySelector("#saveNewBtn").onclick = function() {
+    overlay.querySelector("#saveNewBtn").onclick = () => {
       const cleanTask = taskTa.value.trim();
       if (cleanTask) {
-        const newRow = [cleanTask, typeSel.value, prioSel.value, "FALSE", notesTa.value];
-        db.ToDo.unshift(newRow);
+        db.ToDo.unshift([cleanTask, typeSel.value, prioSel.value, "FALSE", notesTa.value]);
         db.toDoChanges.push({ origName: cleanTask, item: cleanTask, type: typeSel.value, status: prioSel.value, notes: notesTa.value });
         saveLocal(true);
       }
@@ -727,17 +708,15 @@ function openToDoEditor(idx, isNew) {
       renderList();
     };
   } else {
-    overlay.querySelector("#compBtn").onclick = function() {
-      if (completeToDo(idx)) overlay.remove();
-    };
+    overlay.querySelector("#compBtn").onclick = () => { if (completeToDo(idx)) overlay.remove(); };
   }
 }
 
 function completeToDo(idx) {
   const name = String(db.ToDo[idx][0] || "").trim();
-  if (!confirm('Complete "' + name + '"?')) return false;
+  if (!confirm(`Complete "${name}"?`)) return false;
   db.deletedToDoItems.push(name);
-  db.toDoChanges = db.toDoChanges.filter(function(c) { return c.item.toLowerCase() !== name.toLowerCase(); });
+  db.toDoChanges = db.toDoChanges.filter(c => c.item.toLowerCase() !== name.toLowerCase());
   db.ToDo.splice(idx, 1);
   saveLocal(true);
   renderList();
@@ -747,14 +726,15 @@ function completeToDo(idx) {
 function completeMaint(idx) {
   const row = db.Maintenance[idx];
   const name = String(row[0] || "").trim();
+  if (!confirm(`Complete "${name}"?`)) return;
   const interval = parseInt(row[5], 10);
   if (!isNaN(interval) && interval > 0) {
     const today = new Date();
     const nextDue = new Date(today.getFullYear(), today.getMonth() + interval, today.getDate());
-    row[4] = (today.getMonth() + 1) + "/" + today.getDate() + "/" + today.getFullYear();
-    row[3] = (nextDue.getMonth() + 1) + "/" + nextDue.getDate() + "/" + nextDue.getFullYear();
+    row[4] = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+    row[3] = `${nextDue.getMonth() + 1}/${nextDue.getDate()}/${nextDue.getFullYear()}`;
     const diff = Math.round((nextDue - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
-    row[2] = diff === 0 ? "Today" : (diff + " days left");
+    row[2] = diff === 0 ? "Today" : `${diff} days left`;
   } else {
     db.Maintenance.splice(idx, 1);
   }
@@ -768,18 +748,17 @@ function toggleGrocery(idx) {
   db.Groceries[idx][0] = nextVal;
   const item = String(db.Groceries[idx][1] || "").trim();
   const cat = String(db.Groceries[idx][2] || "").trim();
-  db.grocSetAll = null;
-  db.grocChanges = db.grocChanges.filter(function(g) { return g.item.toLowerCase() !== item.toLowerCase(); });
-  db.grocChanges.push({ item: item, checked: nextVal === "TRUE", category: cat, isNew: false });
+  db.grocChanges = db.grocChanges.filter(g => g.item.toLowerCase() !== item.toLowerCase());
+  db.grocChanges.push({ item, checked: nextVal === "TRUE", category: cat, isNew: false });
   saveLocal(true);
   renderList();
 }
 
 function setAllGroceries(state) {
   const label = state ? "check all items" : "clear all checkmarks";
-  if (!confirm("Are you sure you want to " + label + "?")) return;
-  db.Groceries.forEach(function(r) {
-    if (String(r[1] || "").trim() && String(r[1]).indexOf("CLEAR ALL") === -1) {
+  if (!confirm(`Are you sure you want to ${label}?`)) return;
+  db.Groceries.forEach(r => {
+    if (String(r[1] || "").trim() && !String(r[1]).includes("CLEAR ALL")) {
       r[0] = state ? "TRUE" : "FALSE";
     }
   });
@@ -790,21 +769,21 @@ function setAllGroceries(state) {
 }
 
 function openGroceryModal() {
-  const existingCats = Array.from(new Set(db.Groceries.map(function(r) { return String(r[2] || "").trim(); }).filter(Boolean))).sort();
-  const catOptions = existingCats.map(function(c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join("") + '<option value="__NEW__">+ New Category...</option>';
+  const existingCats = [...new Set(db.Groceries.map(r => String(r[2] || "").trim()).filter(Boolean))].sort();
+  const catOptions = existingCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("") + `<option value="__NEW__">+ New Category...</option>`;
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
-  modal.innerHTML =
-    '<div class="modal-box">' +
-      '<div style="font-weight:700;font-size:16px;">Add Grocery Item</div>' +
-      '<input type="text" id="gItemInput" placeholder="Item name...">' +
-      '<select id="gCatSelect">' + catOptions + '</select>' +
-      '<input type="text" id="gNewCatInput" placeholder="New category name..." style="display:' + (existingCats.length ? "none" : "block") + ';">' +
-      '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
-        '<button class="btn btn-ghost btn-sm" id="gCancelBtn">Cancel</button>' +
-        '<button class="btn btn-sm" id="gSaveBtn">Add Item</button>' +
-      '</div>' +
-    '</div>';
+  modal.innerHTML = `
+    <div class="modal-box" style="text-align:left;">
+      <div style="font-weight:700;font-size:16px;">Add Grocery Item</div>
+      <input type="text" id="gItemInput" placeholder="Item name...">
+      <select id="gCatSelect">${catOptions}</select>
+      <input type="text" id="gNewCatInput" placeholder="New category name..." style="display:${existingCats.length ? "none" : "block"};">
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost btn-sm" id="gCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-sm" id="gSaveBtn">Add Item</button>
+      </div>
+    </div>`;
   document.body.appendChild(modal);
 
   const itemIn = modal.querySelector("#gItemInput");
@@ -812,19 +791,18 @@ function openGroceryModal() {
   const newCatIn = modal.querySelector("#gNewCatInput");
   itemIn.focus();
 
-  catSel.onchange = function() {
+  catSel.onchange = () => {
     newCatIn.style.display = (catSel.value === "__NEW__") ? "block" : "none";
     if (catSel.value === "__NEW__") newCatIn.focus();
   };
 
-  modal.querySelector("#gCancelBtn").onclick = function() { modal.remove(); };
-  modal.querySelector("#gSaveBtn").onclick = function() {
+  modal.querySelector("#gCancelBtn").onclick = () => modal.remove();
+  modal.querySelector("#gSaveBtn").onclick = () => {
     const item = itemIn.value.trim();
     if (!item) return;
     const cat = (catSel.value === "__NEW__") ? newCatIn.value.trim() : catSel.value;
     db.Groceries.push(["FALSE", item, cat]);
-    db.grocChanges = db.grocChanges.filter(function(g) { return g.item.toLowerCase() !== item.toLowerCase(); });
-    db.grocChanges.push({ item: item, checked: false, category: cat, isNew: true });
+    db.grocChanges.push({ item, checked: false, category: cat, isNew: true });
     saveLocal(true);
     setupFilterDropdown();
     renderList();
@@ -832,25 +810,30 @@ function openGroceryModal() {
   };
 }
 
-function applyFreshServerData(fresh) {
+function applyFreshData(fresh) {
   const delQNSet = new Set(db.deletedQuickNoteIds);
   const delCapSet = new Set(db.deletedCaptureIds);
-  const delTDSet = new Set(db.deletedToDoItems.map(function(s) { return s.toLowerCase(); }));
+  const delTDSet = new Set(db.deletedToDoItems.map(s => s.toLowerCase()));
 
-  db.QuickNotes = (fresh.QuickNotes || []).filter(function(r) { return !delQNSet.has(String(r[0])); });
-  db.NotesCapture = (fresh.NotesCapture || []).filter(function(r) { return !delCapSet.has(String(r[0])); });
-  db.ToDo = (fresh.ToDo || []).filter(function(r) { return !delTDSet.has(String(r[0]).trim().toLowerCase()); });
+  const qnMap = new Map((fresh.QuickNotes || []).filter(r => !delQNSet.has(String(r[0]))).map(r => [String(r[0]), r]));
+  db.qnUpserts.forEach(r => qnMap.set(String(r[0]), r));
+  db.QuickNotes = Array.from(qnMap.values());
+
+  const capMap = new Map((fresh.NotesCapture || []).filter(r => !delCapSet.has(String(r[0]))).map(r => [String(r[0]), r]));
+  db.capUpserts.forEach(r => capMap.set(String(r[0]), r));
+  db.NotesCapture = Array.from(capMap.values());
+
+  db.ToDo = (fresh.ToDo || []).filter(r => !delTDSet.has(String(r[0]).trim().toLowerCase()));
   db.Maintenance = fresh.Maintenance || [];
   db.Groceries = fresh.Groceries || [];
 
   saveLocal(false);
   setupFilterDropdown();
   renderList();
-  document.getElementById("syncStatus").textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 async function pushAndPullSync() {
-  if (!activePin) return;
+  if (!appPin) return;
   if (isSyncing) {
     pendingResync = true;
     return;
@@ -859,56 +842,57 @@ async function pushAndPullSync() {
   const st = document.getElementById("syncStatus");
   st.textContent = "Syncing...";
 
-  const snapQNUp = db.qnUpserts.slice();
-  const snapDelQN = db.deletedQuickNoteIds.slice();
-  const snapCapUp = db.capUpserts.slice();
-  const snapDelCap = db.deletedCaptureIds.slice();
-  const snapDelTD = db.deletedToDoItems.slice();
-  const snapChangesTD = db.toDoChanges.slice();
-  const snapCompMaint = db.completedMaintItems.slice();
-  const snapGroc = db.grocChanges.slice();
+  const snapQNUp = [...db.qnUpserts];
+  const snapQNDel = [...db.deletedQuickNoteIds];
+  const snapCapUp = [...db.capUpserts];
+  const snapCapDel = [...db.deletedCaptureIds];
+  const snapTDChg = [...db.toDoChanges];
+  const snapTDDel = [...db.deletedToDoItems];
+  const snapGrocChg = [...db.grocChanges];
   const snapGrocAll = db.grocSetAll;
+  const snapMaint = [...db.completedMaintItems];
 
-  const hasDeltas = snapQNUp.length || snapDelQN.length || snapCapUp.length || snapDelCap.length || snapDelTD.length || snapChangesTD.length || snapCompMaint.length || snapGroc.length || snapGrocAll !== null;
+  const hasChanges = snapQNUp.length || snapQNDel.length || snapCapUp.length || snapCapDel.length || snapTDChg.length || snapTDDel.length || snapGrocChg.length || snapGrocAll !== null || snapMaint.length;
 
   try {
-    if (hasDeltas) {
+    if (hasChanges) {
       await fetch(API_URL, {
         method: "POST",
         body: JSON.stringify({
-          pin: activePin,
+          pin: appPin,
           action: "syncPhone",
           qnUpserts: snapQNUp,
-          deletedQuickNoteIds: snapDelQN,
+          deletedQuickNoteIds: snapQNDel,
           capUpserts: snapCapUp,
-          deletedCaptureIds: snapDelCap,
-          deletedToDoItems: snapDelTD,
-          toDoChanges: snapChangesTD,
-          completedMaintItems: snapCompMaint,
-          grocChanges: snapGroc,
-          grocSetAll: snapGrocAll
+          deletedCaptureIds: snapCapDel,
+          toDoChanges: snapTDChg,
+          deletedToDoItems: snapTDDel,
+          grocChanges: snapGrocChg,
+          grocSetAll: snapGrocAll,
+          completedMaintItems: snapMaint
         })
       });
     }
 
-    const res = await fetch(API_URL + "?pin=" + encodeURIComponent(activePin) + "&action=loadAll");
+    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(appPin)}&action=loadAll`);
     const fresh = await res.json();
     if (fresh && fresh.error) {
       lockApp();
       return;
     }
     if (fresh) {
-      db.qnUpserts = db.qnUpserts.filter(function(u) { return snapQNUp.indexOf(u) === -1; });
-      db.deletedQuickNoteIds = db.deletedQuickNoteIds.filter(function(id) { return snapDelQN.indexOf(id) === -1; });
-      db.capUpserts = db.capUpserts.filter(function(u) { return snapCapUp.indexOf(u) === -1; });
-      db.deletedCaptureIds = db.deletedCaptureIds.filter(function(id) { return snapDelCap.indexOf(id) === -1; });
-      db.deletedToDoItems = db.deletedToDoItems.filter(function(n) { return snapDelTD.indexOf(n) === -1; });
-      db.toDoChanges = db.toDoChanges.filter(function(c) { return snapChangesTD.indexOf(c) === -1; });
-      db.completedMaintItems = db.completedMaintItems.filter(function(n) { return snapCompMaint.indexOf(n) === -1; });
-      db.grocChanges = db.grocChanges.filter(function(g) { return snapGroc.indexOf(g) === -1; });
+      db.qnUpserts = db.qnUpserts.filter(r => !snapQNUp.some(s => String(s[0]) === String(r[0])));
+      db.deletedQuickNoteIds = db.deletedQuickNoteIds.filter(id => !snapQNDel.includes(id));
+      db.capUpserts = db.capUpserts.filter(r => !snapCapUp.some(s => String(s[0]) === String(r[0])));
+      db.deletedCaptureIds = db.deletedCaptureIds.filter(id => !snapCapDel.includes(id));
+      db.toDoChanges = db.toDoChanges.filter(c => !snapTDChg.includes(c));
+      db.deletedToDoItems = db.deletedToDoItems.filter(n => !snapTDDel.includes(n));
+      db.grocChanges = db.grocChanges.filter(g => !snapGrocChg.includes(g));
       if (db.grocSetAll === snapGrocAll) db.grocSetAll = null;
+      db.completedMaintItems = db.completedMaintItems.filter(n => !snapMaint.includes(n));
 
-      applyFreshServerData(fresh);
+      applyFreshData(fresh);
+      st.textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
   } catch (e) {
     st.textContent = "Offline (Saved locally)";
@@ -921,32 +905,37 @@ async function pushAndPullSync() {
   }
 }
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then(function(regs) {
-    regs.forEach(function(r) { r.unregister(); });
-  });
+function handleLaunchParams() {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get("new") === "quicknote") {
+    setTimeout(() => openQuickNoteEditor(-1, true), 150);
+  } else if (urlParams.get("new") === "capture") {
+    switchTab("Capture", document.querySelector('nav button[data-tab="Capture"]'));
+    setTimeout(() => openCaptureEditor(-1, true), 150);
+  }
 }
 
-if (activePin) {
-  document.getElementById("pinOverlay").style.display = "none";
+document.getElementById("unlockBtn").addEventListener("click", submitPin);
+document.getElementById("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") submitPin(); });
+document.getElementById("lockBtn").addEventListener("click", lockApp);
+document.getElementById("newBtn").addEventListener("click", addNewItem);
+document.getElementById("searchInput").addEventListener("input", onFilterChange);
+document.getElementById("filterSelect").addEventListener("change", onFilterChange);
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab"), btn));
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && appPin) pushAndPullSync();
+});
+
+if (!appPin) {
+  showLockScreen("");
+} else {
   setupFilterDropdown();
   renderList();
   pushAndPullSync();
-} else {
-  document.getElementById("pinOverlay").style.display = "flex";
-  setTimeout(function() { document.getElementById("pinInput").focus(); }, 100);
-}
-
-document.addEventListener("visibilitychange", function() {
-  if (document.visibilityState === "visible" && activePin) pushAndPullSync();
-});
-
-const urlParams = new URLSearchParams(window.location.search);
-if (activePin && urlParams.get("new") === "quicknote") {
-  setTimeout(function() { openQuickNoteEditor(-1, true); }, 150);
-} else if (activePin && urlParams.get("new") === "capture") {
-  switchTab("Capture", document.querySelector('nav button[data-tab="Capture"]'));
-  setTimeout(function() { openCaptureEditor(-1, true); }, 150);
+  handleLaunchParams();
 }
 </script>
 </body>
