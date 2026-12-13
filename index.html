@@ -52,15 +52,33 @@
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 12px; }
   .modal-box input, .modal-box select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 15px; }
+  #pinLockScreen { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .pin-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 20px; width: 100%; max-width: 320px; text-align: center; display: flex; flex-direction: column; gap: 14px; }
+  .pin-input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 24px; letter-spacing: 8px; text-align: center; outline: none; }
+  .pin-error { color: var(--danger); font-size: 13px; min-height: 18px; }
 </style>
 </head>
 <body>
+
+<div id="pinLockScreen" style="display:none;">
+  <div class="pin-card">
+    <div style="font-size:28px;">🔒</div>
+    <div style="font-weight:700;font-size:18px;">Enter PIN</div>
+    <input type="password" id="pinInput" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')submitPin()">
+    <div class="pin-error" id="pinError"></div>
+    <button class="btn" id="pinSubmitBtn" style="padding:11px;font-size:15px;" onclick="submitPin()">Unlock</button>
+  </div>
+</div>
+
 <header>
   <div>
     <h1 id="viewTitle">Quick Notes</h1>
     <div class="status-bar" id="syncStatus">Ready</div>
   </div>
-  <button class="btn btn-sm" id="newBtn" onclick="addNewItem()">+ New</button>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button class="btn btn-ghost btn-sm" onclick="lockApp()" title="Lock">🔒</button>
+    <button class="btn btn-sm" id="newBtn" onclick="addNewItem()">+ New</button>
+  </div>
 </header>
 <div class="summary-bar" id="summaryBar"></div>
 <div class="filter-bar" id="filterBar">
@@ -78,8 +96,8 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxKg_OS8nXaTWoPpePmUvuvUVXEzvxKt2cb-ZAKL4JabGnss-RIJbr1OoVLfXdPfRj5rg/exec";
-const APP_PIN = "6369";
-const STORAGE_KEY = "todoApp_v19";
+const PIN_STORAGE_KEY = "todoApp_savedPin";
+const STORAGE_KEY = "todoApp_v20";
 const CAPTURE_DESTS = ["Fun", "Gaming", "Meals", "Music", "Notes", "Research", "Restaurants", "Watchlist", "Wishlist"];
 const PILL_PALETTE = [
   { bg: "rgba(59,130,246,0.28)", fg: "#93c5fd", bd: "rgba(59,130,246,0.55)" },
@@ -94,6 +112,7 @@ const PILL_PALETTE = [
   { bg: "rgba(217,70,239,0.28)", fg: "#f0abfc", bd: "rgba(217,70,239,0.55)" }
 ];
 
+let appPin = localStorage.getItem(PIN_STORAGE_KEY) || "";
 let currentTab = "QuickNotes";
 let searchQuery = "";
 let filterValue = "ALL";
@@ -107,31 +126,80 @@ function defaultState() {
     qnUpserts: [], deletedQuickNoteIds: [],
     capUpserts: [], deletedCaptureIds: [],
     toDoChanges: [], deletedToDoItems: [],
-    grocChanges: [], grocSetAll: null,
+    grocChanges: {}, grocSetAll: null,
     completedMaintItems: []
   };
 }
 
 let db = defaultState();
 try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v19") || "null");
   if (saved && typeof saved === "object") {
     db = { ...defaultState(), ...saved };
-    ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "toDoChanges", "deletedToDoItems", "grocChanges", "completedMaintItems"].forEach(k => {
+    ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "toDoChanges", "deletedToDoItems", "completedMaintItems"].forEach(k => {
       if (!Array.isArray(db[k])) db[k] = [];
     });
-    if (db.grocSetAll !== true && db.grocSetAll !== false) db.grocSetAll = null;
+    if (!db.grocChanges || typeof db.grocChanges !== "object") db.grocChanges = {};
   }
 } catch (e) {
   db = defaultState();
 }
 
+function showPinLock(msg = "") {
+  const lock = document.getElementById("pinLockScreen");
+  lock.style.display = "flex";
+  document.getElementById("pinError").textContent = msg;
+  const inp = document.getElementById("pinInput");
+  inp.value = "";
+  setTimeout(() => inp.focus(), 100);
+}
+
+function lockApp() {
+  localStorage.removeItem(PIN_STORAGE_KEY);
+  appPin = "";
+  showPinLock("");
+}
+
+async function submitPin() {
+  const inp = document.getElementById("pinInput");
+  const errEl = document.getElementById("pinError");
+  const btn = document.getElementById("pinSubmitBtn");
+  const candidate = inp.value.trim();
+  if (!candidate) {
+    errEl.textContent = "Enter your PIN.";
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  errEl.textContent = "";
+  try {
+    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(candidate)}&action=loadAll`);
+    const data = await res.json();
+    if (data && data.error) {
+      errEl.textContent = "Incorrect PIN";
+      inp.value = "";
+      inp.focus();
+    } else if (data) {
+      appPin = candidate;
+      localStorage.setItem(PIN_STORAGE_KEY, appPin);
+      document.getElementById("pinLockScreen").style.display = "none";
+      applyFreshServerData(data);
+      handleStartupRoute();
+    }
+  } catch (e) {
+    errEl.textContent = "Network error. Check connection.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unlock";
+  }
+}
+
 function saveLocal(triggerSync = true) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
-  if (triggerSync) {
+  if (triggerSync && appPin) {
     document.getElementById("syncStatus").textContent = "Saving...";
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(pushAndPullSync, 900);
+    syncTimer = setTimeout(pushAndPullSync, 800);
   }
 }
 
@@ -266,9 +334,11 @@ function renderList() {
     if (!filtered.length) wrap.innerHTML = `<p style="color:var(--muted);text-align:center;">No notes found.</p>`;
     filtered.forEach(({ r, i }) => {
       const text = String(r[2] || "");
-      const lines = text.split("\n");
+      const lines = text.split("
+");
       const title = lines[0] || "Empty note";
-      const rest = lines.slice(1).join("\n").trim();
+      const rest = lines.slice(1).join("
+").trim();
       const card = document.createElement("div");
       card.className = "card";
       card.innerHTML = `
@@ -428,12 +498,10 @@ function addNewItem() {
   }
 }
 
-function queueUpsert(list, row) {
-  const id = String(row[0] || "").trim();
-  if (!id) return;
-  const idx = list.findIndex(r => String(r[0] || "").trim() === id);
-  if (idx >= 0) list[idx] = [...row];
-  else list.push([...row]);
+function queueQuickNoteUpsert(row) {
+  const id = String(row[0]);
+  db.qnUpserts = db.qnUpserts.filter(r => String(r[0]) !== id);
+  db.qnUpserts.push([...row]);
 }
 
 function openQuickNoteEditor(idx, isNew) {
@@ -447,7 +515,7 @@ function openQuickNoteEditor(idx, isNew) {
       ${isNew ? `<button class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button class="btn btn-danger btn-sm" id="delBtn">Delete</button>`}
     </header>
     <div class="link-bar" id="linkBar" style="display:none;"></div>
-    <textarea id="edArea" placeholder="Write your note...">${escapeHtml(row[2] || "")}</textarea>`;
+    <textarea id="edArea" placeholder="Write your note...">${escapeHtml(row[2] || "")}<\/textarea>`;
   document.body.appendChild(overlay);
   const ta = overlay.querySelector("#edArea");
   const lb = overlay.querySelector("#linkBar");
@@ -459,7 +527,7 @@ function openQuickNoteEditor(idx, isNew) {
     if (!isNew) {
       db.QuickNotes[idx][2] = ta.value;
       db.QuickNotes[idx][1] = formatNow();
-      queueUpsert(db.qnUpserts, db.QuickNotes[idx]);
+      queueQuickNoteUpsert(db.QuickNotes[idx]);
       saveLocal(true);
     }
   });
@@ -476,7 +544,7 @@ function openQuickNoteEditor(idx, isNew) {
         row[2] = ta.value;
         row[1] = formatNow();
         db.QuickNotes.unshift(row);
-        queueUpsert(db.qnUpserts, row);
+        queueQuickNoteUpsert(row);
         saveLocal(true);
       }
       overlay.remove();
@@ -491,14 +559,20 @@ function openQuickNoteEditor(idx, isNew) {
 }
 
 function deleteQuickNote(idx) {
-  const id = String(db.QuickNotes[idx][0] || "").trim();
+  const id = String(db.QuickNotes[idx][0] || "");
   if (id) {
     db.deletedQuickNoteIds.push(id);
-    db.qnUpserts = db.qnUpserts.filter(r => String(r[0]).trim() !== id);
+    db.qnUpserts = db.qnUpserts.filter(r => String(r[0]) !== id);
   }
   db.QuickNotes.splice(idx, 1);
   saveLocal(true);
   renderList();
+}
+
+function queueCaptureUpsert(row) {
+  const id = String(row[0]);
+  db.capUpserts = db.capUpserts.filter(r => String(r[0]) !== id);
+  db.capUpserts.push([...row]);
 }
 
 function openCaptureEditor(idx, isNew) {
@@ -518,7 +592,7 @@ function openCaptureEditor(idx, isNew) {
       </div>
     </div>
     <div class="link-bar" id="linkBar" style="display:none;"></div>
-    <textarea id="edArea" placeholder="Paste link or type note...">${escapeHtml(row[3] || "")}</textarea>`;
+    <textarea id="edArea" placeholder="Paste link or type note...">${escapeHtml(row[3] || "")}<\/textarea>`;
   document.body.appendChild(overlay);
   const ta = overlay.querySelector("#edArea");
   const sel = overlay.querySelector("#destSel");
@@ -531,7 +605,7 @@ function openCaptureEditor(idx, isNew) {
       db.NotesCapture[idx][2] = sel.value;
       db.NotesCapture[idx][3] = ta.value;
       db.NotesCapture[idx][1] = formatNow();
-      queueUpsert(db.capUpserts, db.NotesCapture[idx]);
+      queueCaptureUpsert(db.NotesCapture[idx]);
       saveLocal(true);
     }
   };
@@ -554,7 +628,7 @@ function openCaptureEditor(idx, isNew) {
         row[3] = ta.value;
         row[1] = formatNow();
         db.NotesCapture.unshift(row);
-        queueUpsert(db.capUpserts, row);
+        queueCaptureUpsert(row);
         saveLocal(true);
       }
       overlay.remove();
@@ -569,10 +643,10 @@ function openCaptureEditor(idx, isNew) {
 }
 
 function deleteCapture(idx) {
-  const id = String(db.NotesCapture[idx][0] || "").trim();
+  const id = String(db.NotesCapture[idx][0] || "");
   if (id) {
     db.deletedCaptureIds.push(id);
-    db.capUpserts = db.capUpserts.filter(r => String(r[0]).trim() !== id);
+    db.capUpserts = db.capUpserts.filter(r => String(r[0]) !== id);
   }
   db.NotesCapture.splice(idx, 1);
   saveLocal(true);
@@ -602,8 +676,8 @@ function openToDoEditor(idx, isNew) {
       </div>
     </div>
     <div class="link-bar" id="linkBar" style="display:none;"></div>
-    <textarea id="taskArea" style="flex:0 0 130px;border-bottom:1px solid var(--border);" placeholder="Task name...">${escapeHtml(row[0] || "")}</textarea>
-    <textarea id="notesArea" placeholder="Notes (optional)...">${escapeHtml(row[4] || "")}</textarea>`;
+    <textarea id="taskArea" style="flex:0 0 130px;border-bottom:1px solid var(--border);" placeholder="Task name...">${escapeHtml(row[0] || "")}<\/textarea>
+    <textarea id="notesArea" placeholder="Notes (optional)...">${escapeHtml(row[4] || "")}<\/textarea>`;
   document.body.appendChild(overlay);
 
   const taskTa = overlay.querySelector("#taskArea");
@@ -612,7 +686,8 @@ function openToDoEditor(idx, isNew) {
   const prioSel = overlay.querySelector("#prioSel");
   const lb = overlay.querySelector("#linkBar");
 
-  const refreshLinks = () => renderDetectedLinks(taskTa.value + "\n" + notesTa.value, lb);
+  const refreshLinks = () => renderDetectedLinks(taskTa.value + "
+" + notesTa.value, lb);
   refreshLinks();
   taskTa.focus();
 
@@ -686,17 +761,14 @@ function completeMaint(idx) {
   renderList();
 }
 
-function queueGroceryChange(item, checked, category, isNew) {
-  const clean = String(item || "").trim();
-  if (!clean) return;
-  db.grocChanges = db.grocChanges.filter(g => g.item.toLowerCase() !== clean.toLowerCase());
-  db.grocChanges.push({ item: clean, checked: !!checked, category: category || "", isNew: !!isNew });
-}
-
 function toggleGrocery(idx) {
-  const next = String(db.Groceries[idx][0]).toUpperCase() !== "TRUE";
-  db.Groceries[idx][0] = next ? "TRUE" : "FALSE";
-  queueGroceryChange(db.Groceries[idx][1], next, db.Groceries[idx][2], false);
+  const row = db.Groceries[idx];
+  const nextVal = String(row[0]).toUpperCase() === "TRUE" ? "FALSE" : "TRUE";
+  row[0] = nextVal;
+  const itemName = String(row[1] || "").trim();
+  if (itemName) {
+    db.grocChanges[itemName] = { checked: nextVal === "TRUE", category: String(row[2] || "").trim() };
+  }
   saveLocal(true);
   renderList();
 }
@@ -705,13 +777,12 @@ function setAllGroceries(state) {
   const label = state ? "check all items" : "clear all checkmarks";
   if (!confirm(`Are you sure you want to ${label}?`)) return;
   db.Groceries.forEach(r => {
-    const name = String(r[1] || "").trim();
-    if (name && !name.includes("CLEAR ALL")) {
+    if (String(r[1] || "").trim() && !String(r[1]).includes("CLEAR ALL")) {
       r[0] = state ? "TRUE" : "FALSE";
     }
   });
-  db.grocSetAll = !!state;
-  db.grocChanges = [];
+  db.grocSetAll = state ? true : false;
+  db.grocChanges = {};
   saveLocal(true);
   renderList();
 }
@@ -750,7 +821,7 @@ function openGroceryModal() {
     if (!item) return;
     const cat = (catSel.value === "__NEW__") ? newCatIn.value.trim() : catSel.value;
     db.Groceries.push(["FALSE", item, cat]);
-    queueGroceryChange(item, false, cat, true);
+    db.grocChanges[item] = { checked: false, category: cat, isNew: true };
     saveLocal(true);
     setupFilterDropdown();
     renderList();
@@ -758,7 +829,47 @@ function openGroceryModal() {
   };
 }
 
+function applyFreshServerData(fresh) {
+  const delQNSet = new Set(db.deletedQuickNoteIds);
+  const delCapSet = new Set(db.deletedCaptureIds);
+  const delTDSet = new Set(db.deletedToDoItems.map(s => s.toLowerCase()));
+
+  const qnMap = new Map();
+  (fresh.QuickNotes || []).forEach(r => { if (!delQNSet.has(String(r[0]))) qnMap.set(String(r[0]), r); });
+  db.qnUpserts.forEach(r => { if (!delQNSet.has(String(r[0]))) qnMap.set(String(r[0]), r); });
+  db.QuickNotes = Array.from(qnMap.values());
+
+  const capMap = new Map();
+  (fresh.NotesCapture || []).forEach(r => { if (!delCapSet.has(String(r[0]))) capMap.set(String(r[0]), r); });
+  db.capUpserts.forEach(r => { if (!delCapSet.has(String(r[0]))) capMap.set(String(r[0]), r); });
+  db.NotesCapture = Array.from(capMap.values());
+
+  db.ToDo = (fresh.ToDo || []).filter(r => !delTDSet.has(String(r[0]).trim().toLowerCase()));
+  db.Maintenance = fresh.Maintenance || [];
+
+  const freshGroc = (fresh.Groceries || []).map(r => {
+    const nm = String(r[1] || "").trim();
+    if (db.grocSetAll !== null && nm && !nm.includes("CLEAR ALL")) {
+      return [db.grocSetAll ? "TRUE" : "FALSE", r[1], r[2]];
+    }
+    if (nm && Object.prototype.hasOwnProperty.call(db.grocChanges, nm)) {
+      return [db.grocChanges[nm].checked ? "TRUE" : "FALSE", r[1], db.grocChanges[nm].category || r[2]];
+    }
+    return r;
+  });
+  db.Groceries = freshGroc;
+
+  saveLocal(false);
+  setupFilterDropdown();
+  renderList();
+  document.getElementById("syncStatus").textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
 async function pushAndPullSync() {
+  if (!appPin) {
+    showPinLock("");
+    return;
+  }
   if (isSyncing) {
     pendingResync = true;
     return;
@@ -767,104 +878,73 @@ async function pushAndPullSync() {
   const st = document.getElementById("syncStatus");
   st.textContent = "Syncing...";
 
-  const snapQNUp = [...db.qnUpserts];
+  const snapQnUpserts = [...db.qnUpserts];
   const snapDelQN = [...db.deletedQuickNoteIds];
-  const snapCapUp = [...db.capUpserts];
+  const snapCapUpserts = [...db.capUpserts];
   const snapDelCap = [...db.deletedCaptureIds];
   const snapChangesTD = [...db.toDoChanges];
   const snapDelTD = [...db.deletedToDoItems];
-  const snapGroc = [...db.grocChanges];
+  const snapGrocChanges = { ...db.grocChanges };
   const snapGrocSetAll = db.grocSetAll;
   const snapCompMaint = [...db.completedMaintItems];
 
-  const hasChanges = snapQNUp.length || snapDelQN.length || snapCapUp.length || snapDelCap.length || snapChangesTD.length || snapDelTD.length || snapGroc.length || snapGrocSetAll !== null || snapCompMaint.length;
+  const hasDeltas = snapQnUpserts.length || snapDelQN.length || snapCapUpserts.length || snapDelCap.length ||
+    snapChangesTD.length || snapDelTD.length || Object.keys(snapGrocChanges).length || snapGrocSetAll !== null || snapCompMaint.length;
 
   try {
-    if (hasChanges) {
+    if (hasDeltas) {
       await fetch(API_URL, {
         method: "POST",
         body: JSON.stringify({
-          pin: APP_PIN,
+          pin: appPin,
           action: "syncPhone",
-          qnUpserts: snapQNUp,
+          qnUpserts: snapQnUpserts,
           deletedQuickNoteIds: snapDelQN,
-          capUpserts: snapCapUp,
+          capUpserts: snapCapUpserts,
           deletedCaptureIds: snapDelCap,
           toDoChanges: snapChangesTD,
           deletedToDoItems: snapDelTD,
-          grocChanges: snapGroc,
+          grocChanges: snapGrocChanges,
           grocSetAll: snapGrocSetAll,
           completedMaintItems: snapCompMaint
         })
       });
     }
 
-    const res = await fetch(`${API_URL}?pin=${APP_PIN}&action=loadAll`);
+    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(appPin)}&action=loadAll`);
     const fresh = await res.json();
+    if (fresh && fresh.error === "Invalid PIN") {
+      lockApp();
+      showPinLock("Invalid PIN");
+      return;
+    }
     if (fresh && !fresh.error) {
-      const sentQNIds = new Set(snapQNUp.map(r => String(r[0]).trim()));
-      const sentCapIds = new Set(snapCapUp.map(r => String(r[0]).trim()));
-      const sentGrocNames = new Set(snapGroc.map(g => g.item.toLowerCase()));
-
-      db.qnUpserts = db.qnUpserts.filter(r => !sentQNIds.has(String(r[0]).trim()));
+      const sentQnIds = new Set(snapQnUpserts.map(r => String(r[0])));
+      db.qnUpserts = db.qnUpserts.filter(r => !sentQnIds.has(String(r[0])));
       db.deletedQuickNoteIds = db.deletedQuickNoteIds.filter(id => !snapDelQN.includes(id));
-      db.capUpserts = db.capUpserts.filter(r => !sentCapIds.has(String(r[0]).trim()));
+
+      const sentCapIds = new Set(snapCapUpserts.map(r => String(r[0])));
+      db.capUpserts = db.capUpserts.filter(r => !sentCapIds.has(String(r[0])));
       db.deletedCaptureIds = db.deletedCaptureIds.filter(id => !snapDelCap.includes(id));
-      db.toDoChanges = db.toDoChanges.filter(c => !snapChangesTD.includes(c));
+
       db.deletedToDoItems = db.deletedToDoItems.filter(n => !snapDelTD.includes(n));
-      db.grocChanges = db.grocChanges.filter(g => !sentGrocNames.has(g.item.toLowerCase()));
-      if (db.grocSetAll === snapGrocSetAll) db.grocSetAll = null;
+      db.toDoChanges = db.toDoChanges.filter(c => !snapChangesTD.includes(c));
       db.completedMaintItems = db.completedMaintItems.filter(n => !snapCompMaint.includes(n));
+      if (db.grocSetAll === snapGrocSetAll) db.grocSetAll = null;
 
-      const delQNSet = new Set(db.deletedQuickNoteIds);
-      const delCapSet = new Set(db.deletedCaptureIds);
-      const delTDSet = new Set(db.deletedToDoItems.map(s => s.toLowerCase()));
+      Object.keys(snapGrocChanges).forEach(k => {
+        if (db.grocChanges[k] && db.grocChanges[k].checked === snapGrocChanges[k].checked) {
+          delete db.grocChanges[k];
+        }
+      });
 
-      const freshQN = (fresh.QuickNotes || []).filter(r => !delQNSet.has(String(r[0]).trim()));
-      const qnMap = new Map(freshQN.map(r => [String(r[0]).trim(), r]));
-      db.qnUpserts.forEach(r => qnMap.set(String(r[0]).trim(), r));
-      db.QuickNotes = Array.from(qnMap.values());
-
-      const freshCap = (fresh.NotesCapture || []).filter(r => !delCapSet.has(String(r[0]).trim()));
-      const capMap = new Map(freshCap.map(r => [String(r[0]).trim(), r]));
-      db.capUpserts.forEach(r => capMap.set(String(r[0]).trim(), r));
-      db.NotesCapture = Array.from(capMap.values());
-
-      db.ToDo = (fresh.ToDo || []).filter(r => !delTDSet.has(String(r[0]).trim().toLowerCase()));
-      db.Maintenance = fresh.Maintenance || [];
-
-      const freshGroc = fresh.Groceries || [];
-      if (db.grocSetAll !== null) {
-        freshGroc.forEach(r => {
-          const n = String(r[1] || "").trim();
-          if (n && !n.includes("CLEAR ALL")) r[0] = db.grocSetAll ? "TRUE" : "FALSE";
-        });
-      }
-      if (db.grocChanges.length) {
-        const gPending = new Map(db.grocChanges.map(g => [g.item.toLowerCase(), g]));
-        freshGroc.forEach(r => {
-          const key = String(r[1] || "").trim().toLowerCase();
-          if (gPending.has(key)) {
-            r[0] = gPending.get(key).checked ? "TRUE" : "FALSE";
-            gPending.delete(key);
-          }
-        });
-        gPending.forEach(g => {
-          if (g.isNew) freshGroc.push([g.checked ? "TRUE" : "FALSE", g.item, g.category]);
-        });
-      }
-      db.Groceries = freshGroc;
-
-      saveLocal(false);
-      setupFilterDropdown();
-      renderList();
-      st.textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      applyFreshServerData(fresh);
     }
   } catch (e) {
     st.textContent = "Offline (Saved locally)";
   } finally {
     isSyncing = false;
-    if (pendingResync || db.qnUpserts.length || db.deletedQuickNoteIds.length || db.capUpserts.length || db.deletedCaptureIds.length || db.toDoChanges.length || db.deletedToDoItems.length || db.grocChanges.length || db.grocSetAll !== null || db.completedMaintItems.length) {
+    if (pendingResync) {
       pendingResync = false;
       pushAndPullSync();
     }
@@ -875,21 +955,29 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
 
+function handleStartupRoute() {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get("new") === "quicknote") {
+    setTimeout(() => openQuickNoteEditor(-1, true), 150);
+  } else if (urlParams.get("new") === "capture") {
+    switchTab("Capture", document.querySelector('nav button[data-tab="Capture"]'));
+    setTimeout(() => openCaptureEditor(-1, true), 150);
+  }
+}
+
 setupFilterDropdown();
 renderList();
-pushAndPullSync();
+
+if (!appPin) {
+  showPinLock("");
+} else {
+  pushAndPullSync();
+  handleStartupRoute();
+}
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") pushAndPullSync();
+  if (document.visibilityState === "visible" && appPin) pushAndPullSync();
 });
-
-const urlParams = new URLSearchParams(window.location.search);
-if (urlParams.get("new") === "quicknote") {
-  setTimeout(() => openQuickNoteEditor(-1, true), 150);
-} else if (urlParams.get("new") === "capture") {
-  switchTab("Capture", document.querySelector('nav button[data-tab="Capture"]'));
-  setTimeout(() => openCaptureEditor(-1, true), 150);
-}
 </script>
 </body>
 </html>
