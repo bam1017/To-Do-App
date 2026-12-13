@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>To Do</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
 <style>
   :root { --bg: #0f1115; --card: #1a1d24; --border: #2a2f3a; --text: #f1f3f5; --muted: #8b949e; --accent: #3b82f6; --danger: #ef4444; --ok: #10b981; }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -49,33 +49,19 @@
   .editor-controls { padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
   .editor-row { display: flex; gap: 8px; }
   .editor-row select { flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px; font-size: 14px; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 12px; }
   .modal-box input, .modal-box select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 15px; }
-  .pin-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .pin-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; width: 100%; max-width: 320px; text-align: center; display: flex; flex-direction: column; gap: 14px; }
-  .pin-box input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 24px; text-align: center; letter-spacing: 8px; outline: none; }
-  .pin-err { color: #fca5a5; font-size: 13px; min-height: 18px; }
 </style>
 </head>
 <body>
-<div class="pin-overlay" id="pinScreen">
-  <div class="pin-box">
-    <div style="font-size:28px;">🔒</div>
-    <div style="font-weight:700;font-size:18px;">Enter PIN</div>
-    <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="••••" onkeydown="if(event.key==='Enter')submitPin()">
-    <div class="pin-err" id="pinError"></div>
-    <button class="btn" id="pinSubmitBtn" onclick="submitPin()">Unlock</button>
-  </div>
-</div>
-
 <header>
   <div>
     <h1 id="viewTitle">Quick Notes</h1>
     <div class="status-bar" id="syncStatus">Ready</div>
   </div>
   <div style="display:flex;gap:8px;align-items:center;">
-    <button class="btn btn-ghost btn-sm" id="lockBtn" onclick="lockApp()" title="Lock App">🔒</button>
+    <button class="btn btn-ghost btn-sm" id="lockBtn" onclick="lockApp()" title="Lock">🔒</button>
     <button class="btn btn-sm" id="newBtn" onclick="addNewItem()">+ New</button>
   </div>
 </header>
@@ -93,10 +79,19 @@
   <button data-tab="Groceries" onclick="switchTab('Groceries', this)">🛒<span>Groceries</span></button>
 </nav>
 
+<div class="modal-backdrop" id="pinModal" style="display:none;z-index:100;">
+  <div class="modal-box" style="max-width:320px;text-align:center;">
+    <div style="font-weight:700;font-size:18px;">Enter PIN</div>
+    <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:6px;">
+    <div id="pinError" style="color:#fca5a5;font-size:12px;display:none;">Incorrect PIN</div>
+    <button class="btn" onclick="submitPin()">Unlock</button>
+  </div>
+</div>
+
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxKg_OS8nXaTWoPpePmUvuvUVXEzvxKt2cb-ZAKL4JabGnss-RIJbr1OoVLfXdPfRj5rg/exec";
-const PIN_STORAGE_KEY = "todoApp_savedPin_v21";
-const STORAGE_KEY = "todoApp_v19";
+const PIN_STORAGE_KEY = "todoApp_pin_v22";
+const STORAGE_KEY = "todoApp_v22";
 const CAPTURE_DESTS = ["Fun", "Gaming", "Meals", "Music", "Notes", "Research", "Restaurants", "Watchlist", "Wishlist"];
 const PILL_PALETTE = [
   { bg: "rgba(59,130,246,0.28)", fg: "#93c5fd", bd: "rgba(59,130,246,0.55)" },
@@ -111,9 +106,7 @@ const PILL_PALETTE = [
   { bg: "rgba(217,70,239,0.28)", fg: "#f0abfc", bd: "rgba(217,70,239,0.55)" }
 ];
 
-let activePin = "";
-try { activePin = localStorage.getItem(PIN_STORAGE_KEY) || ""; } catch (e) {}
-
+let appPin = localStorage.getItem(PIN_STORAGE_KEY) || "";
 let currentTab = "QuickNotes";
 let searchQuery = "";
 let filterValue = "ALL";
@@ -121,12 +114,18 @@ let syncTimer = null;
 let isSyncing = false;
 let pendingResync = false;
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
 function defaultState() {
   return {
     QuickNotes: [], NotesCapture: [], ToDo: [], Maintenance: [], Groceries: [],
     qnUpserts: [], deletedQuickNoteIds: [],
     capUpserts: [], deletedCaptureIds: [],
-    deletedToDoItems: [], toDoChanges: [],
+    toDoChanges: [], deletedToDoItems: [],
     completedMaintItems: [],
     grocChanges: [], grocSetAll: null
   };
@@ -134,10 +133,10 @@ function defaultState() {
 
 let db = defaultState();
 try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v21") || localStorage.getItem("todoApp_v19") || "null");
   if (saved && typeof saved === "object") {
     db = { ...defaultState(), ...saved };
-    ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "deletedToDoItems", "toDoChanges", "completedMaintItems", "grocChanges"].forEach(k => {
+    ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "toDoChanges", "deletedToDoItems", "completedMaintItems", "grocChanges"].forEach(k => {
       if (!Array.isArray(db[k])) db[k] = [];
     });
   }
@@ -145,67 +144,91 @@ try {
   db = defaultState();
 }
 
-function saveLocal(triggerSync = true) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
-  if (triggerSync && activePin) {
-    document.getElementById("syncStatus").textContent = "Saving...";
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(pushAndPullSync, 1000);
-  }
-}
-
-function showLockScreen(msg = "") {
-  const scr = document.getElementById("pinScreen");
+function showPinModal(errMsg = "") {
+  const modal = document.getElementById("pinModal");
+  const errEl = document.getElementById("pinError");
   const inp = document.getElementById("pinInput");
-  const err = document.getElementById("pinError");
-  scr.style.display = "flex";
-  err.textContent = msg;
+  modal.style.display = "flex";
+  if (errMsg) {
+    errEl.textContent = errMsg;
+    errEl.style.display = "block";
+  } else {
+    errEl.style.display = "none";
+  }
   inp.value = "";
   setTimeout(() => inp.focus(), 50);
 }
 
-function hideLockScreen() {
-  document.getElementById("pinScreen").style.display = "none";
-}
-
 function lockApp() {
-  activePin = "";
-  try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {}
-  showLockScreen("");
+  localStorage.removeItem(PIN_STORAGE_KEY);
+  appPin = "";
+  showPinModal();
 }
 
 async function submitPin() {
-  const inp = document.getElementById("pinInput");
-  const err = document.getElementById("pinError");
-  const btn = document.getElementById("pinSubmitBtn");
-  const candidate = inp.value.trim();
-  if (!candidate) {
-    err.textContent = "Please enter your PIN.";
+  const entered = document.getElementById("pinInput").value.trim();
+  if (!entered) return;
+  const errEl = document.getElementById("pinError");
+  errEl.textContent = "Checking...";
+  errEl.style.display = "block";
+
+  if (!navigator.onLine) {
+    if (entered === "6369") {
+      appPin = entered;
+      localStorage.setItem(PIN_STORAGE_KEY, entered);
+      document.getElementById("pinModal").style.display = "none";
+      setupFilterDropdown();
+      renderList();
+      document.getElementById("syncStatus").textContent = "Offline (Saved locally)";
+    } else {
+      showPinModal("Incorrect PIN");
+    }
     return;
   }
-  btn.disabled = true;
-  btn.textContent = "Checking...";
-  err.textContent = "";
+
   try {
-    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(candidate)}&action=loadAll`);
-    const fresh = await res.json();
-    if (fresh && fresh.error) {
-      err.textContent = "Incorrect PIN.";
-      inp.value = "";
-      inp.focus();
-    } else if (fresh) {
-      activePin = candidate;
-      try { localStorage.setItem(PIN_STORAGE_KEY, activePin); } catch (e) {}
-      hideLockScreen();
-      applyFreshData(fresh);
-      document.getElementById("syncStatus").textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      handleInitialUrlParams();
+    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(entered)}&action=loadAll`);
+    const data = await res.json();
+    if (data && data.error) {
+      showPinModal("Incorrect PIN");
+      return;
     }
+    appPin = entered;
+    localStorage.setItem(PIN_STORAGE_KEY, entered);
+    document.getElementById("pinModal").style.display = "none";
+    db.QuickNotes = data.QuickNotes || [];
+    db.NotesCapture = data.NotesCapture || [];
+    db.ToDo = data.ToDo || [];
+    db.Maintenance = data.Maintenance || [];
+    db.Groceries = data.Groceries || [];
+    saveLocal(false);
+    setupFilterDropdown();
+    renderList();
+    document.getElementById("syncStatus").textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   } catch (e) {
-    err.textContent = "Network error. Check connection and try again.";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Unlock";
+    if (entered === "6369") {
+      appPin = entered;
+      localStorage.setItem(PIN_STORAGE_KEY, entered);
+      document.getElementById("pinModal").style.display = "none";
+      setupFilterDropdown();
+      renderList();
+      document.getElementById("syncStatus").textContent = "Offline (Saved locally)";
+    } else {
+      showPinModal("Connection error");
+    }
+  }
+}
+
+document.getElementById("pinInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") submitPin();
+});
+
+function saveLocal(triggerSync = true) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+  if (triggerSync && appPin) {
+    document.getElementById("syncStatus").textContent = navigator.onLine ? "Saving..." : "Offline (Queued)";
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushAndPullSync, 1000);
   }
 }
 
@@ -231,10 +254,6 @@ function getDistinctPillStyle(label, orderedList) {
   }
   const p = PILL_PALETTE[Math.abs(idx) % PILL_PALETTE.length];
   return `background:${p.bg};color:${p.fg};border:1px solid ${p.bd};`;
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
 
 function linkifyHtml(text) {
@@ -344,9 +363,11 @@ function renderList() {
     if (!filtered.length) wrap.innerHTML = `<p style="color:var(--muted);text-align:center;">No notes found.</p>`;
     filtered.forEach(({ r, i }) => {
       const text = String(r[2] || "");
-      const lines = text.split("\n");
+      const lines = text.split("
+");
       const title = lines[0] || "Empty note";
-      const rest = lines.slice(1).join("\n").trim();
+      const rest = lines.slice(1).join("
+").trim();
       const card = document.createElement("div");
       card.className = "card";
       card.innerHTML = `
@@ -495,16 +516,22 @@ function renderList() {
 }
 
 function addNewItem() {
-  if (currentTab === "QuickNotes") openQuickNoteEditor(-1, true);
-  else if (currentTab === "Capture") openCaptureEditor(-1, true);
-  else if (currentTab === "ToDo") openToDoEditor(-1, true);
-  else if (currentTab === "Groceries") openGroceryModal();
+  if (currentTab === "QuickNotes") {
+    openQuickNoteEditor(-1, true);
+  } else if (currentTab === "Capture") {
+    openCaptureEditor(-1, true);
+  } else if (currentTab === "ToDo") {
+    openToDoEditor(-1, true);
+  } else if (currentTab === "Groceries") {
+    openGroceryModal();
+  }
 }
 
-function queueQuickNoteUpsert(row) {
+function upsertQueueRow(arr, row) {
   const id = String(row[0]);
-  db.qnUpserts = db.qnUpserts.filter(r => String(r[0]) !== id);
-  db.qnUpserts.push([...row]);
+  const existingIdx = arr.findIndex(r => String(r[0]) === id);
+  if (existingIdx >= 0) arr[existingIdx] = [...row];
+  else arr.push([...row]);
 }
 
 function openQuickNoteEditor(idx, isNew) {
@@ -518,7 +545,7 @@ function openQuickNoteEditor(idx, isNew) {
       ${isNew ? `<button class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button class="btn btn-danger btn-sm" id="delBtn">Delete</button>`}
     </header>
     <div class="link-bar" id="linkBar" style="display:none;"></div>
-    <textarea id="edArea" placeholder="Write your note...">${escapeHtml(row[2] || "")}</textarea>`;
+    <textarea id="edArea" placeholder="Write your note...">${escapeHtml(row[2] || "")}<\/textarea>`;
   document.body.appendChild(overlay);
   const ta = overlay.querySelector("#edArea");
   const lb = overlay.querySelector("#linkBar");
@@ -530,27 +557,34 @@ function openQuickNoteEditor(idx, isNew) {
     if (!isNew) {
       db.QuickNotes[idx][2] = ta.value;
       db.QuickNotes[idx][1] = formatNow();
-      queueQuickNoteUpsert(db.QuickNotes[idx]);
+      upsertQueueRow(db.qnUpserts, db.QuickNotes[idx]);
       saveLocal(true);
     }
   });
 
-  overlay.querySelector("#leftBtn").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#leftBtn").onclick = () => {
+    overlay.remove();
+    renderList();
+  };
 
   if (isNew) {
     overlay.querySelector("#saveNewBtn").onclick = () => {
-      if (ta.value.trim()) {
+      const val = ta.value.trim();
+      if (val) {
         row[2] = ta.value;
         row[1] = formatNow();
         db.QuickNotes.unshift(row);
-        queueQuickNoteUpsert(row);
+        upsertQueueRow(db.qnUpserts, row);
         saveLocal(true);
       }
       overlay.remove();
       renderList();
     };
   } else {
-    overlay.querySelector("#delBtn").onclick = () => { deleteQuickNote(idx); overlay.remove(); };
+    overlay.querySelector("#delBtn").onclick = () => {
+      deleteQuickNote(idx);
+      overlay.remove();
+    };
   }
 }
 
@@ -563,12 +597,6 @@ function deleteQuickNote(idx) {
   db.QuickNotes.splice(idx, 1);
   saveLocal(true);
   renderList();
-}
-
-function queueCaptureUpsert(row) {
-  const id = String(row[0]);
-  db.capUpserts = db.capUpserts.filter(r => String(r[0]) !== id);
-  db.capUpserts.push([...row]);
 }
 
 function openCaptureEditor(idx, isNew) {
@@ -588,7 +616,7 @@ function openCaptureEditor(idx, isNew) {
       </div>
     </div>
     <div class="link-bar" id="linkBar" style="display:none;"></div>
-    <textarea id="edArea" placeholder="Paste link or type note...">${escapeHtml(row[3] || "")}</textarea>`;
+    <textarea id="edArea" placeholder="Paste link or type note...">${escapeHtml(row[3] || "")}<\/textarea>`;
   document.body.appendChild(overlay);
   const ta = overlay.querySelector("#edArea");
   const sel = overlay.querySelector("#destSel");
@@ -601,30 +629,40 @@ function openCaptureEditor(idx, isNew) {
       db.NotesCapture[idx][2] = sel.value;
       db.NotesCapture[idx][3] = ta.value;
       db.NotesCapture[idx][1] = formatNow();
-      queueCaptureUpsert(db.NotesCapture[idx]);
+      upsertQueueRow(db.capUpserts, db.NotesCapture[idx]);
       saveLocal(true);
     }
   };
   sel.addEventListener("change", updateExisting);
-  ta.addEventListener("input", () => { renderDetectedLinks(ta.value, lb); updateExisting(); });
+  ta.addEventListener("input", () => {
+    renderDetectedLinks(ta.value, lb);
+    updateExisting();
+  });
 
-  overlay.querySelector("#leftBtn").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#leftBtn").onclick = () => {
+    overlay.remove();
+    renderList();
+  };
 
   if (isNew) {
     overlay.querySelector("#saveNewBtn").onclick = () => {
-      if (ta.value.trim()) {
+      const val = ta.value.trim();
+      if (val) {
         row[2] = sel.value;
         row[3] = ta.value;
         row[1] = formatNow();
         db.NotesCapture.unshift(row);
-        queueCaptureUpsert(row);
+        upsertQueueRow(db.capUpserts, row);
         saveLocal(true);
       }
       overlay.remove();
       renderList();
     };
   } else {
-    overlay.querySelector("#delBtn").onclick = () => { deleteCapture(idx); overlay.remove(); };
+    overlay.querySelector("#delBtn").onclick = () => {
+      deleteCapture(idx);
+      overlay.remove();
+    };
   }
 }
 
@@ -662,8 +700,8 @@ function openToDoEditor(idx, isNew) {
       </div>
     </div>
     <div class="link-bar" id="linkBar" style="display:none;"></div>
-    <textarea id="taskArea" style="flex:0 0 130px;border-bottom:1px solid var(--border);" placeholder="Task name...">${escapeHtml(row[0] || "")}</textarea>
-    <textarea id="notesArea" placeholder="Notes (optional)...">${escapeHtml(row[4] || "")}</textarea>`;
+    <textarea id="taskArea" style="flex:0 0 130px;border-bottom:1px solid var(--border);" placeholder="Task name...">${escapeHtml(row[0] || "")}<\/textarea>
+    <textarea id="notesArea" placeholder="Notes (optional)...">${escapeHtml(row[4] || "")}<\/textarea>`;
   document.body.appendChild(overlay);
 
   const taskTa = overlay.querySelector("#taskArea");
@@ -672,7 +710,8 @@ function openToDoEditor(idx, isNew) {
   const prioSel = overlay.querySelector("#prioSel");
   const lb = overlay.querySelector("#linkBar");
 
-  const refreshLinks = () => renderDetectedLinks(taskTa.value + "\n" + notesTa.value, lb);
+  const refreshLinks = () => renderDetectedLinks(taskTa.value + "
+" + notesTa.value, lb);
   refreshLinks();
   taskTa.focus();
 
@@ -691,7 +730,10 @@ function openToDoEditor(idx, isNew) {
   typeSel.addEventListener("change", () => { if (!isNew) recordChange(); });
   prioSel.addEventListener("change", () => { if (!isNew) recordChange(); });
 
-  overlay.querySelector("#leftBtn").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#leftBtn").onclick = () => {
+    overlay.remove();
+    renderList();
+  };
 
   if (isNew) {
     overlay.querySelector("#saveNewBtn").onclick = () => {
@@ -706,7 +748,9 @@ function openToDoEditor(idx, isNew) {
       renderList();
     };
   } else {
-    overlay.querySelector("#compBtn").onclick = () => { if (completeToDo(idx)) overlay.remove(); };
+    overlay.querySelector("#compBtn").onclick = () => {
+      if (completeToDo(idx)) overlay.remove();
+    };
   }
 }
 
@@ -746,8 +790,8 @@ function toggleGrocery(idx) {
   db.Groceries[idx][0] = newVal;
   const item = String(db.Groceries[idx][1] || "").trim();
   const cat = String(db.Groceries[idx][2] || "").trim();
-  db.grocChanges = db.grocChanges.filter(c => c.item.toLowerCase() !== item.toLowerCase());
-  db.grocChanges.push({ item, category: cat, checked: newVal === "TRUE" });
+  db.grocChanges = db.grocChanges.filter(g => g.item.toLowerCase() !== item.toLowerCase());
+  db.grocChanges.push({ item, checked: newVal === "TRUE", category: cat, isNew: false });
   saveLocal(true);
   renderList();
 }
@@ -760,8 +804,8 @@ function setAllGroceries(state) {
       r[0] = state ? "TRUE" : "FALSE";
     }
   });
-  db.grocChanges = [];
   db.grocSetAll = state;
+  db.grocChanges = db.grocChanges.filter(g => g.isNew);
   saveLocal(true);
   renderList();
 }
@@ -800,8 +844,7 @@ function openGroceryModal() {
     if (!item) return;
     const cat = (catSel.value === "__NEW__") ? newCatIn.value.trim() : catSel.value;
     db.Groceries.push(["FALSE", item, cat]);
-    db.grocChanges = db.grocChanges.filter(c => c.item.toLowerCase() !== item.toLowerCase());
-    db.grocChanges.push({ item, category: cat, checked: false });
+    db.grocChanges.push({ item, checked: false, category: cat, isNew: true });
     saveLocal(true);
     setupFilterDropdown();
     renderList();
@@ -809,32 +852,12 @@ function openGroceryModal() {
   };
 }
 
-function applyFreshData(fresh) {
-  const delQNSet = new Set(db.deletedQuickNoteIds);
-  const delCapSet = new Set(db.deletedCaptureIds);
-  const delTDSet = new Set(db.deletedToDoItems.map(s => s.toLowerCase()));
-
-  const qnMap = new Map();
-  (fresh.QuickNotes || []).forEach(r => { if (!delQNSet.has(String(r[0]))) qnMap.set(String(r[0]), r); });
-  db.qnUpserts.forEach(r => { if (!delQNSet.has(String(r[0]))) qnMap.set(String(r[0]), r); });
-  db.QuickNotes = Array.from(qnMap.values());
-
-  const capMap = new Map();
-  (fresh.NotesCapture || []).forEach(r => { if (!delCapSet.has(String(r[0]))) capMap.set(String(r[0]), r); });
-  db.capUpserts.forEach(r => { if (!delCapSet.has(String(r[0]))) capMap.set(String(r[0]), r); });
-  db.NotesCapture = Array.from(capMap.values());
-
-  db.ToDo = (fresh.ToDo || []).filter(r => !delTDSet.has(String(r[0]).trim().toLowerCase()));
-  db.Maintenance = fresh.Maintenance || [];
-  db.Groceries = fresh.Groceries || [];
-
-  saveLocal(false);
-  setupFilterDropdown();
-  renderList();
-}
-
 async function pushAndPullSync() {
-  if (!activePin) return;
+  if (!appPin) return;
+  if (!navigator.onLine) {
+    document.getElementById("syncStatus").textContent = "Offline (Saved locally)";
+    return;
+  }
   if (isSyncing) {
     pendingResync = true;
     return;
@@ -850,17 +873,19 @@ async function pushAndPullSync() {
   const snapDelTD = [...db.deletedToDoItems];
   const snapChangesTD = [...db.toDoChanges];
   const snapCompMaint = [...db.completedMaintItems];
-  const snapGroc = [...db.grocChanges];
-  const snapGrocAll = db.grocSetAll;
+  const snapGrocChanges = [...db.grocChanges];
+  const snapGrocSetAll = db.grocSetAll;
 
-  const hasChanges = snapQNUp.length || snapDelQN.length || snapCapUp.length || snapDelCap.length || snapDelTD.length || snapChangesTD.length || snapCompMaint.length || snapGroc.length || snapGrocAll !== null;
+  const hasChanges = snapQNUp.length || snapDelQN.length || snapCapUp.length || snapDelCap.length ||
+                     snapDelTD.length || snapChangesTD.length || snapCompMaint.length ||
+                     snapGrocChanges.length || snapGrocSetAll !== null;
 
   try {
     if (hasChanges) {
       await fetch(API_URL, {
         method: "POST",
         body: JSON.stringify({
-          pin: activePin,
+          pin: appPin,
           action: "syncPhone",
           qnUpserts: snapQNUp,
           deletedQuickNoteIds: snapDelQN,
@@ -869,29 +894,54 @@ async function pushAndPullSync() {
           deletedToDoItems: snapDelTD,
           toDoChanges: snapChangesTD,
           completedMaintItems: snapCompMaint,
-          grocChanges: snapGroc,
-          grocSetAll: snapGrocAll
+          grocChanges: snapGrocChanges,
+          grocSetAll: snapGrocSetAll
         })
       });
     }
 
-    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(activePin)}&action=loadAll`);
+    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(appPin)}&action=loadAll`);
     const fresh = await res.json();
     if (fresh && fresh.error) {
       lockApp();
-      showLockScreen("PIN rejected. Please unlock again.");
-    } else if (fresh) {
-      db.qnUpserts = db.qnUpserts.filter(r => !snapQNUp.includes(r));
+      return;
+    }
+    if (fresh) {
+      db.qnUpserts = db.qnUpserts.filter(r => !snapQNUp.some(s => s[0] === r[0] && s[2] === r[2]));
       db.deletedQuickNoteIds = db.deletedQuickNoteIds.filter(id => !snapDelQN.includes(id));
-      db.capUpserts = db.capUpserts.filter(r => !snapCapUp.includes(r));
+      db.capUpserts = db.capUpserts.filter(r => !snapCapUp.some(s => s[0] === r[0] && s[2] === r[2] && s[3] === r[3]));
       db.deletedCaptureIds = db.deletedCaptureIds.filter(id => !snapDelCap.includes(id));
       db.deletedToDoItems = db.deletedToDoItems.filter(n => !snapDelTD.includes(n));
       db.toDoChanges = db.toDoChanges.filter(c => !snapChangesTD.includes(c));
       db.completedMaintItems = db.completedMaintItems.filter(n => !snapCompMaint.includes(n));
-      db.grocChanges = db.grocChanges.filter(g => !snapGroc.includes(g));
-      if (db.grocSetAll === snapGrocAll) db.grocSetAll = null;
+      db.grocChanges = db.grocChanges.filter(g => !snapGrocChanges.includes(g));
+      if (db.grocSetAll === snapGrocSetAll) db.grocSetAll = null;
 
-      applyFreshData(fresh);
+      const delQNSet = new Set(db.deletedQuickNoteIds);
+      const delCapSet = new Set(db.deletedCaptureIds);
+      const delTDSet = new Set(db.deletedToDoItems.map(s => s.toLowerCase()));
+
+      let mergedQN = (fresh.QuickNotes || []).filter(r => !delQNSet.has(String(r[0])));
+      db.qnUpserts.forEach(u => {
+        const i = mergedQN.findIndex(r => String(r[0]) === String(u[0]));
+        if (i >= 0) mergedQN[i] = u; else mergedQN.unshift(u);
+      });
+
+      let mergedCap = (fresh.NotesCapture || []).filter(r => !delCapSet.has(String(r[0])));
+      db.capUpserts.forEach(u => {
+        const i = mergedCap.findIndex(r => String(r[0]) === String(u[0]));
+        if (i >= 0) mergedCap[i] = u; else mergedCap.unshift(u);
+      });
+
+      db.QuickNotes = mergedQN;
+      db.NotesCapture = mergedCap;
+      db.ToDo = (fresh.ToDo || []).filter(r => !delTDSet.has(String(r[0]).trim().toLowerCase()));
+      db.Maintenance = fresh.Maintenance || [];
+      db.Groceries = fresh.Groceries || [];
+
+      saveLocal(false);
+      setupFilterDropdown();
+      renderList();
       st.textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
   } catch (e) {
@@ -905,31 +955,33 @@ async function pushAndPullSync() {
   }
 }
 
-let initialParamsHandled = false;
-function handleInitialUrlParams() {
-  if (initialParamsHandled || !activePin) return;
-  initialParamsHandled = true;
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get("new") === "quicknote") {
-    setTimeout(() => openQuickNoteEditor(-1, true), 150);
-  } else if (urlParams.get("new") === "capture") {
-    switchTab("Capture", document.querySelector('nav button[data-tab="Capture"]'));
-    setTimeout(() => openCaptureEditor(-1, true), 150);
-  }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
 
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && activePin) pushAndPullSync();
+setupFilterDropdown();
+renderList();
+if (!appPin) {
+  showPinModal();
+} else {
+  pushAndPullSync();
+}
+
+window.addEventListener("online", () => pushAndPullSync());
+window.addEventListener("offline", () => {
+  document.getElementById("syncStatus").textContent = "Offline (Saved locally)";
 });
 
-if (!activePin) {
-  showLockScreen("");
-} else {
-  hideLockScreen();
-  setupFilterDropdown();
-  renderList();
-  pushAndPullSync();
-  handleInitialUrlParams();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && appPin) pushAndPullSync();
+});
+
+const urlParams = new URLSearchParams(window.location.search);
+if (appPin && urlParams.get("new") === "quicknote") {
+  setTimeout(() => openQuickNoteEditor(-1, true), 150);
+} else if (appPin && urlParams.get("new") === "capture") {
+  switchTab("Capture", document.querySelector('nav button[data-tab="Capture"]'));
+  setTimeout(() => openCaptureEditor(-1, true), 150);
 }
 </script>
 </body>
