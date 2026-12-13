@@ -110,7 +110,7 @@ const PILL_PALETTE = [
 ];
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+  navigator.serviceWorker.register("./sw.js");
 }
 
 let appPin = localStorage.getItem(PIN_KEY) || "";
