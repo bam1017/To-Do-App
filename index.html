@@ -532,10 +532,11 @@ function openQuickNoteEditor(idx, isNew) {
     <header>
       <button type="button" class="btn btn-ghost btn-sm" id="leftBtn">${isNew ? "Cancel" : "← Done"}</button>
       <span style="font-size:13px;color:var(--muted);">${isNew ? "New Quick Note" : "Edit Quick Note"}</span>
-      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button type="button" class="btn btn-danger btn-sm" id="delBtn">Delete</button>`}
+      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<span style="width:52px;"></span>`}
     </header>
     <div class="link-bar" id="linkBar" style="display:none;"></div>
-    <textarea id="edArea" placeholder="Write your note...">${escapeHtml(row[2] || "")}</textarea>`;
+    <textarea id="edArea" placeholder="Write your note...">${escapeHtml(row[2] || "")}</textarea>
+    ${isNew ? "" : `<div style="padding:12px 16px;background:var(--card);border-top:1px solid var(--border);"><button type="button" class="btn btn-danger" id="delBtn" style="width:100%;">Delete Note</button></div>`}`;
   document.body.appendChild(overlay);
   const ta = overlay.querySelector("#edArea");
   const lb = overlay.querySelector("#linkBar");
@@ -552,7 +553,11 @@ function openQuickNoteEditor(idx, isNew) {
     }
   });
 
-  overlay.querySelector("#leftBtn").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#leftBtn").onclick = () => {
+    overlay.remove();
+    renderList();
+  };
+
   if (isNew) {
     overlay.querySelector("#saveNewBtn").onclick = () => {
       if (ta.value.trim()) {
@@ -566,19 +571,23 @@ function openQuickNoteEditor(idx, isNew) {
       renderList();
     };
   } else {
-    overlay.querySelector("#delBtn").onclick = () => { deleteQuickNote(idx); overlay.remove(); };
+    overlay.querySelector("#delBtn").onclick = () => {
+      if (deleteQuickNote(idx)) overlay.remove();
+    };
   }
 }
 
 function deleteQuickNote(idx) {
-  const id = String(db.QuickNotes[idx][0] || "");
+  if (!confirm("Delete this note?")) return false;
+  const id = String(db.QuickNotes[idx][0] || "").trim();
   if (id) {
     db.deletedQuickNoteIds.push(id);
-    db.qnUpserts = db.qnUpserts.filter(r => String(r[0]) !== id);
+    db.qnUpserts = db.qnUpserts.filter(r => String(r[0]).trim() !== id);
   }
   db.QuickNotes.splice(idx, 1);
   saveLocal(true);
   renderList();
+  return true;
 }
 
 function openCaptureEditor(idx, isNew) {
@@ -590,11 +599,16 @@ function openCaptureEditor(idx, isNew) {
     <header>
       <button type="button" class="btn btn-ghost btn-sm" id="leftBtn">${isNew ? "Cancel" : "← Done"}</button>
       <span style="font-size:13px;color:var(--muted);">${isNew ? "New Capture" : "Edit Capture"}</span>
-      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button type="button" class="btn btn-danger btn-sm" id="delBtn">Delete</button>`}
+      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<span style="width:52px;"></span>`}
     </header>
-    <div class="editor-controls"><div class="editor-row"><select id="destSel">${optionsHtml}</select></div></div>
+    <div class="editor-controls">
+      <div class="editor-row">
+        <select id="destSel">${optionsHtml}</select>
+      </div>
+    </div>
     <div class="link-bar" id="linkBar" style="display:none;"></div>
-    <textarea id="edArea" placeholder="Paste link or type note...">${escapeHtml(row[3] || "")}</textarea>`;
+    <textarea id="edArea" placeholder="Paste link or type note...">${escapeHtml(row[3] || "")}</textarea>
+    ${isNew ? "" : `<div style="padding:12px 16px;background:var(--card);border-top:1px solid var(--border);"><button type="button" class="btn btn-danger" id="delBtn" style="width:100%;">Delete Capture</button></div>`}`;
   document.body.appendChild(overlay);
   const ta = overlay.querySelector("#edArea");
   const sel = overlay.querySelector("#destSel");
@@ -612,8 +626,15 @@ function openCaptureEditor(idx, isNew) {
     }
   };
   sel.addEventListener("change", updateExisting);
-  ta.addEventListener("input", () => { renderDetectedLinks(ta.value, lb); updateExisting(); });
-  overlay.querySelector("#leftBtn").onclick = () => { overlay.remove(); renderList(); };
+  ta.addEventListener("input", () => {
+    renderDetectedLinks(ta.value, lb);
+    updateExisting();
+  });
+
+  overlay.querySelector("#leftBtn").onclick = () => {
+    overlay.remove();
+    renderList();
+  };
 
   if (isNew) {
     overlay.querySelector("#saveNewBtn").onclick = () => {
@@ -629,19 +650,23 @@ function openCaptureEditor(idx, isNew) {
       renderList();
     };
   } else {
-    overlay.querySelector("#delBtn").onclick = () => { deleteCapture(idx); overlay.remove(); };
+    overlay.querySelector("#delBtn").onclick = () => {
+      if (deleteCapture(idx)) overlay.remove();
+    };
   }
 }
 
 function deleteCapture(idx) {
-  const id = String(db.NotesCapture[idx][0] || "");
+  if (!confirm("Delete this captured item?")) return false;
+  const id = String(db.NotesCapture[idx][0] || "").trim();
   if (id) {
     db.deletedCaptureIds.push(id);
-    db.capUpserts = db.capUpserts.filter(r => String(r[0]) !== id);
+    db.capUpserts = db.capUpserts.filter(r => String(r[0]).trim() !== id);
   }
   db.NotesCapture.splice(idx, 1);
   saveLocal(true);
   renderList();
+  return true;
 }
 
 function openToDoEditor(idx, isNew) {
