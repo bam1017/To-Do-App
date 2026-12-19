@@ -92,7 +92,7 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxKg_OS8nXaTWoPpePmUvuvUVXEzvxKt2cb-ZAKL4JabGnss-RIJbr1OoVLfXdPfRj5rg/exec";
-const STORAGE_KEY = "todoApp_v27";
+const STORAGE_KEY = "todoApp_v28";
 const PIN_KEY = "todoApp_pin_v24";
 const CAPTURE_DESTS = ["Fun", "Gaming", "Meals", "Music", "Notes", "Research", "Restaurants", "Watchlist", "Wishlist"];
 const PILL_PALETTE = [
@@ -133,7 +133,7 @@ function defaultState() {
 
 let db = defaultState();
 try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v26") || localStorage.getItem("todoApp_v24") || "null");
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v27") || localStorage.getItem("todoApp_v26") || localStorage.getItem("todoApp_v24") || "null");
   if (saved && typeof saved === "object") {
     db = { ...defaultState(), ...saved };
     ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "toDoChanges", "deletedToDoItems", "grocChanges", "grocAdds", "completedMaintItems"].forEach(k => {
@@ -197,7 +197,7 @@ async function submitPin() {
       handleLaunchParams();
     }
   } catch (e) {
-    if (localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v26") || localStorage.getItem("todoApp_v24")) {
+    if (localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v27") || localStorage.getItem("todoApp_v26") || localStorage.getItem("todoApp_v24")) {
       appPin = val;
       localStorage.setItem(PIN_KEY, appPin);
       document.getElementById("pinScreen").style.display = "none";
@@ -356,11 +356,9 @@ function renderList() {
     if (!filtered.length) wrap.innerHTML = `<p style="color:var(--muted);text-align:center;">No notes found.</p>`;
     filtered.forEach(({ r, i }) => {
       const text = String(r[2] || "");
-      const lines = text.split("
-");
+      const lines = text.split("\n");
       const title = lines[0] || "Empty note";
-      const rest = lines.slice(1).join("
-").trim();
+      const rest = lines.slice(1).join("\n").trim();
       const card = document.createElement("div");
       card.className = "card";
       card.innerHTML = `
@@ -702,8 +700,7 @@ function openToDoEditor(idx, isNew) {
   const prioSel = overlay.querySelector("#prioSel");
   const lb = overlay.querySelector("#linkBar");
 
-  const refreshLinks = () => renderDetectedLinks(taskTa.value + "
-" + notesTa.value, lb);
+  const refreshLinks = () => renderDetectedLinks(taskTa.value + "\n" + notesTa.value, lb);
   refreshLinks();
   taskTa.focus();
 
