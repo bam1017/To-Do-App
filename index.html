@@ -92,7 +92,7 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxKg_OS8nXaTWoPpePmUvuvUVXEzvxKt2cb-ZAKL4JabGnss-RIJbr1OoVLfXdPfRj5rg/exec";
-const STORAGE_KEY = "todoApp_v26";
+const STORAGE_KEY = "todoApp_v27";
 const PIN_KEY = "todoApp_pin_v24";
 const CAPTURE_DESTS = ["Fun", "Gaming", "Meals", "Music", "Notes", "Research", "Restaurants", "Watchlist", "Wishlist"];
 const PILL_PALETTE = [
@@ -133,7 +133,7 @@ function defaultState() {
 
 let db = defaultState();
 try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v24") || "null");
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v26") || localStorage.getItem("todoApp_v24") || "null");
   if (saved && typeof saved === "object") {
     db = { ...defaultState(), ...saved };
     ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "toDoChanges", "deletedToDoItems", "grocChanges", "grocAdds", "completedMaintItems"].forEach(k => {
@@ -197,7 +197,7 @@ async function submitPin() {
       handleLaunchParams();
     }
   } catch (e) {
-    if (localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v24")) {
+    if (localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v26") || localStorage.getItem("todoApp_v24")) {
       appPin = val;
       localStorage.setItem(PIN_KEY, appPin);
       document.getElementById("pinScreen").style.display = "none";
@@ -206,7 +206,7 @@ async function submitPin() {
       document.getElementById("syncStatus").textContent = "Offline (Saved locally)";
       handleLaunchParams();
     } else {
-      err.textContent = "Connection error — check internet";
+      err.textContent = "Connection error - check internet";
     }
   } finally {
     btn.disabled = false;
@@ -263,7 +263,7 @@ function renderDetectedLinks(text, barEl) {
     return;
   }
   barEl.style.display = "flex";
-  barEl.innerHTML = unique.map(u => `<a class="link-chip" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(u)}</a>`).join("");
+  barEl.innerHTML = unique.map(u => `<a class="link-chip" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">&#128279; ${escapeHtml(u)}</a>`).join("");
 }
 
 function switchTab(tab, el) {
@@ -294,7 +294,7 @@ function setupFilterDropdown() {
   } else if (currentTab === "ToDo") {
     opts.push(["Now", "Now"], ["Very High", "Very High"], ["High", "High"], ["Medium", "Medium"], ["Low", "Low"], ["Inside", "Inside"], ["Outside", "Outside"]);
   } else if (currentTab === "Maintenance") {
-    opts.push(["OVERDUE", "Overdue"], ["SOON", "Due ≤ 30d"], ["OK", "> 30d Left"], ["Inside", "Inside"], ["Outside", "Outside"]);
+    opts.push(["OVERDUE", "Overdue"], ["SOON", "Due <= 30d"], ["OK", "> 30d Left"], ["Inside", "Inside"], ["Outside", "Outside"]);
   } else if (currentTab === "Groceries") {
     opts.push(["UNCHECKED", "Need to Buy"], ["CHECKED", "In Cart"]);
     const cats = [...new Set(db.Groceries.map(r => String(r[2] || "").trim()).filter(Boolean))].sort();
@@ -323,7 +323,7 @@ function updateSummary() {
   } else if (currentTab === "ToDo") {
     const nowC = db.ToDo.filter(r => String(r[2]).trim() === "Now").length;
     const vhC = db.ToDo.filter(r => String(r[2]).trim() === "Very High").length;
-    bar.textContent = `${nowC} Now • ${vhC} Very High • ${db.ToDo.length} Total Tasks`;
+    bar.textContent = `${nowC} Now | ${vhC} Very High | ${db.ToDo.length} Total Tasks`;
   } else if (currentTab === "Maintenance") {
     let over = 0, soon = 0;
     db.Maintenance.forEach(r => {
@@ -334,11 +334,11 @@ function updateSummary() {
         if (!isNaN(n) && n <= 30) soon++;
       }
     });
-    bar.textContent = `${over} Overdue • ${soon} Due ≤ 30d • ${db.Maintenance.length} Total`;
+    bar.textContent = `${over} Overdue | ${soon} Due <= 30d | ${db.Maintenance.length} Total`;
   } else if (currentTab === "Groceries") {
     const valid = db.Groceries.filter(r => String(r[1] || "").trim() !== "" && !String(r[1]).includes("CLEAR ALL"));
     const inCart = valid.filter(r => String(r[0]).toUpperCase() === "TRUE").length;
-    bar.textContent = `${valid.length - inCart} Need • ${inCart} In Cart • ${valid.length} Total`;
+    bar.textContent = `${valid.length - inCart} Need | ${inCart} In Cart | ${valid.length} Total`;
   }
 }
 
@@ -369,7 +369,7 @@ function renderList() {
           ${rest ? `<div class="white-notes">${linkifyHtml(rest)}</div>` : ""}
           ${r[1] ? `<div class="meta-ts">${escapeHtml(r[1])}</div>` : ""}
         </div>
-        <button type="button" class="btn btn-danger btn-sm">✕</button>`;
+        <button type="button" class="btn btn-danger btn-sm">&#10005;</button>`;
       card.firstElementChild.onclick = () => openQuickNoteEditor(i, false);
       card.lastElementChild.onclick = () => deleteQuickNote(i);
       wrap.appendChild(card);
@@ -389,7 +389,7 @@ function renderList() {
           <div class="white-notes">${linkifyHtml(r[3] || "")}</div>
           ${r[1] ? `<div class="meta-ts">${escapeHtml(r[1])}</div>` : ""}
         </div>
-        <button type="button" class="btn btn-danger btn-sm">✕</button>`;
+        <button type="button" class="btn btn-danger btn-sm">&#10005;</button>`;
       card.firstElementChild.onclick = () => openCaptureEditor(i, false);
       card.lastElementChild.onclick = () => deleteCapture(i);
       wrap.appendChild(card);
@@ -420,7 +420,7 @@ function renderList() {
           ${type ? `<div style="margin-top:5px;"><span class="badge ${tClass}">${escapeHtml(type)}</span></div>` : ""}
           ${notes ? `<div class="white-notes">${linkifyHtml(notes)}</div>` : ""}
         </div>
-        <button type="button" class="btn btn-ok btn-sm">✓</button>`;
+        <button type="button" class="btn btn-ok btn-sm">&#10003;</button>`;
       card.firstElementChild.onclick = () => openToDoEditor(i, false);
       card.lastElementChild.onclick = () => completeToDo(i);
       wrap.appendChild(card);
@@ -467,7 +467,7 @@ function renderList() {
           ${type ? `<div style="margin-top:5px;"><span class="badge ${tClass}">${escapeHtml(type)}</span></div>` : ""}
           ${notes ? `<div class="white-notes">${linkifyHtml(notes)}</div>` : ""}
         </div>
-        <button type="button" class="btn btn-ok btn-sm">✓</button>`;
+        <button type="button" class="btn btn-ok btn-sm">&#10003;</button>`;
       card.lastElementChild.onclick = () => completeMaint(i);
       wrap.appendChild(card);
     });
@@ -475,8 +475,8 @@ function renderList() {
     const actions = document.createElement("div");
     actions.style.cssText = "display:flex;gap:8px;margin-bottom:10px;";
     actions.innerHTML = `
-      <button type="button" class="btn btn-ok btn-sm" style="flex:1;">☑ Check All</button>
-      <button type="button" class="btn btn-sm" style="flex:1;">↻ Clear All Checkmarks</button>`;
+      <button type="button" class="btn btn-ok btn-sm" style="flex:1;">&#9745; Check All</button>
+      <button type="button" class="btn btn-sm" style="flex:1;">&#8635; Clear All Checkmarks</button>`;
     actions.children[0].onclick = () => setAllGroceries(true);
     actions.children[1].onclick = () => setAllGroceries(false);
     wrap.appendChild(actions);
@@ -678,9 +678,9 @@ function openToDoEditor(idx, isNew) {
   overlay.className = "full-editor";
   overlay.innerHTML = `
     <header>
-      <button type="button" class="btn btn-ghost btn-sm" id="leftBtn">${isNew ? "Cancel" : "← Done"}</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="leftBtn">${isNew ? "Cancel" : "Done"}</button>
       <span style="font-size:13px;color:var(--muted);">${isNew ? "New To Do" : "Edit To Do"}</span>
-      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button type="button" class="btn btn-ok btn-sm" id="compBtn">✓ Complete</button>`}
+      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button type="button" class="btn btn-ok btn-sm" id="compBtn">&#10003; Complete</button>`}
     </header>
     <div class="editor-controls">
       <div class="editor-row">
