@@ -72,7 +72,7 @@
     <div class="status-bar" id="syncStatus">Ready</div>
   </div>
   <div style="display:flex;gap:8px;align-items:center;">
-    <button type="button" class="btn btn-ghost btn-sm" id="lockBtn" title="Lock App">🔒</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="lockBtn" title="Lock App">&#128274;</button>
     <button type="button" class="btn btn-sm" id="newBtn">+ New</button>
   </div>
 </header>
@@ -83,16 +83,16 @@
 </div>
 <main id="content"></main>
 <nav>
-  <button type="button" class="active" data-tab="QuickNotes">📝<span>Quick Notes</span></button>
-  <button type="button" data-tab="Capture">📥<span>Capture</span></button>
-  <button type="button" data-tab="ToDo">☑️<span>To Do</span></button>
-  <button type="button" data-tab="Maintenance">🔧<span>Maint</span></button>
-  <button type="button" data-tab="Groceries">🛒<span>Groceries</span></button>
+  <button type="button" class="active" data-tab="QuickNotes">&#128221;<span>Quick Notes</span></button>
+  <button type="button" data-tab="Capture">&#128229;<span>Capture</span></button>
+  <button type="button" data-tab="ToDo">&#9745;<span>To Do</span></button>
+  <button type="button" data-tab="Maintenance">&#128295;<span>Maint</span></button>
+  <button type="button" data-tab="Groceries">&#128722;<span>Groceries</span></button>
 </nav>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxKg_OS8nXaTWoPpePmUvuvUVXEzvxKt2cb-ZAKL4JabGnss-RIJbr1OoVLfXdPfRj5rg/exec";
-const STORAGE_KEY = "todoApp_v28";
+const STORAGE_KEY = "todoApp_v30";
 const PIN_KEY = "todoApp_pin_v24";
 const CAPTURE_DESTS = ["Fun", "Gaming", "Meals", "Music", "Notes", "Research", "Restaurants", "Watchlist", "Wishlist"];
 const PILL_PALETTE = [
@@ -133,7 +133,7 @@ function defaultState() {
 
 let db = defaultState();
 try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v27") || localStorage.getItem("todoApp_v26") || localStorage.getItem("todoApp_v24") || "null");
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v28") || localStorage.getItem("todoApp_v27") || localStorage.getItem("todoApp_v26") || localStorage.getItem("todoApp_v24") || "null");
   if (saved && typeof saved === "object") {
     db = { ...defaultState(), ...saved };
     ["QuickNotes", "NotesCapture", "ToDo", "Maintenance", "Groceries", "qnUpserts", "deletedQuickNoteIds", "capUpserts", "deletedCaptureIds", "toDoChanges", "deletedToDoItems", "grocChanges", "grocAdds", "completedMaintItems"].forEach(k => {
@@ -149,7 +149,7 @@ function saveLocal(triggerSync = true) {
   if (triggerSync && appPin) {
     document.getElementById("syncStatus").textContent = "Saving...";
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(pushAndPullSync, 900);
+    pushAndPullSync();
   }
 }
 
@@ -197,7 +197,7 @@ async function submitPin() {
       handleLaunchParams();
     }
   } catch (e) {
-    if (localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v27") || localStorage.getItem("todoApp_v26") || localStorage.getItem("todoApp_v24")) {
+    if (localStorage.getItem(STORAGE_KEY) || localStorage.getItem("todoApp_v28") || localStorage.getItem("todoApp_v24")) {
       appPin = val;
       localStorage.setItem(PIN_KEY, appPin);
       document.getElementById("pinScreen").style.display = "none";
@@ -323,7 +323,7 @@ function updateSummary() {
   } else if (currentTab === "ToDo") {
     const nowC = db.ToDo.filter(r => String(r[2]).trim() === "Now").length;
     const vhC = db.ToDo.filter(r => String(r[2]).trim() === "Very High").length;
-    bar.textContent = `${nowC} Now | ${vhC} Very High | ${db.ToDo.length} Total Tasks`;
+    bar.textContent = `${nowC} Now • ${vhC} Very High • ${db.ToDo.length} Total Tasks`;
   } else if (currentTab === "Maintenance") {
     let over = 0, soon = 0;
     db.Maintenance.forEach(r => {
@@ -334,11 +334,11 @@ function updateSummary() {
         if (!isNaN(n) && n <= 30) soon++;
       }
     });
-    bar.textContent = `${over} Overdue | ${soon} Due <= 30d | ${db.Maintenance.length} Total`;
+    bar.textContent = `${over} Overdue • ${soon} Due <= 30d • ${db.Maintenance.length} Total`;
   } else if (currentTab === "Groceries") {
     const valid = db.Groceries.filter(r => String(r[1] || "").trim() !== "" && !String(r[1]).includes("CLEAR ALL"));
     const inCart = valid.filter(r => String(r[0]).toUpperCase() === "TRUE").length;
-    bar.textContent = `${valid.length - inCart} Need | ${inCart} In Cart | ${valid.length} Total`;
+    bar.textContent = `${valid.length - inCart} Need • ${inCart} In Cart • ${valid.length} Total`;
   }
 }
 
@@ -414,11 +414,13 @@ function renderList() {
       card.innerHTML = `
         <div style="flex:1;cursor:pointer;min-width:0;">
           <div style="font-weight:600;word-break:break-word;">${linkifyHtml(item)}</div>
-          ${status ? `<div style="margin-top:5px;"><span class="badge ${pClass}">${escapeHtml(status)}</span></div>` : ""}
-          ${type ? `<div style="margin-top:5px;"><span class="badge ${tClass}">${escapeHtml(type)}</span></div>` : ""}
           ${notes ? `<div class="white-notes">${linkifyHtml(notes)}</div>` : ""}
+          ${(status || type) ? `<div style="margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${status ? `<span class="badge ${pClass}">${escapeHtml(status)}</span>` : ""}
+            ${type ? `<span class="badge ${tClass}">${escapeHtml(type)}</span>` : ""}
+          </div>` : ""}
         </div>
-        <button type="button" class="btn btn-ok btn-sm">&#10003;</button>`;
+        <button type="button" class="btn btn-danger btn-sm">&#10003;</button>`;
       card.firstElementChild.onclick = () => openToDoEditor(i, false);
       card.lastElementChild.onclick = () => completeToDo(i);
       wrap.appendChild(card);
@@ -453,19 +455,19 @@ function renderList() {
         if (!isNaN(days) && days <= 30) bClass = "b-yellow";
       }
       const tClass = type.toLowerCase() === "outside" ? "t-outside" : "t-inside";
+      const dueBubble = (status && due) ? `${status} • Due: ${due}` : (status || (due ? `Due: ${due}` : ""));
       const card = document.createElement("div");
       card.className = "card";
       card.innerHTML = `
         <div style="flex:1;min-width:0;">
           <div style="font-weight:600;word-break:break-word;">${escapeHtml(item)}</div>
-          <div style="margin-top:5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            ${status ? `<span class="badge ${bClass}">${escapeHtml(status)}</span>` : ""}
-            ${due ? `<span style="color:#ffffff;font-size:13px;">Due: ${escapeHtml(due)}</span>` : ""}
-          </div>
-          ${type ? `<div style="margin-top:5px;"><span class="badge ${tClass}">${escapeHtml(type)}</span></div>` : ""}
           ${notes ? `<div class="white-notes">${linkifyHtml(notes)}</div>` : ""}
+          ${(dueBubble || type) ? `<div style="margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${dueBubble ? `<span class="badge ${bClass}">${escapeHtml(dueBubble)}</span>` : ""}
+            ${type ? `<span class="badge ${tClass}">${escapeHtml(type)}</span>` : ""}
+          </div>` : ""}
         </div>
-        <button type="button" class="btn btn-ok btn-sm">&#10003;</button>`;
+        <button type="button" class="btn btn-danger btn-sm">&#10003;</button>`;
       card.lastElementChild.onclick = () => completeMaint(i);
       wrap.appendChild(card);
     });
@@ -536,9 +538,12 @@ function openQuickNoteEditor(idx, isNew) {
   overlay.className = "full-editor";
   overlay.innerHTML = `
     <header>
-      <button type="button" class="btn btn-danger btn-sm" id="leftBtn">${isNew ? "Cancel" : "Delete"}</button>
+      <button type="button" class="btn btn-danger btn-sm" id="delBtn">Delete</button>
       <span style="font-size:13px;color:var(--muted);">${isNew ? "New Quick Note" : "Edit Quick Note"}</span>
-      <button type="button" class="btn btn-sm" id="saveBtn">Save</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="cancelBtn">Cancel</button>
+        <button type="button" class="btn btn-sm" id="saveBtn">Save</button>
+      </div>
     </header>
     <div class="link-bar" id="linkBar" style="display:none;"></div>
     <textarea id="edArea" placeholder="Write your note...">${escapeHtml(row[2] || "")}</textarea>`;
@@ -547,20 +552,16 @@ function openQuickNoteEditor(idx, isNew) {
   const lb = overlay.querySelector("#linkBar");
   renderDetectedLinks(ta.value, lb);
   ta.focus();
+  ta.addEventListener("input", () => renderDetectedLinks(ta.value, lb));
 
-  ta.addEventListener("input", () => {
-    renderDetectedLinks(ta.value, lb);
-  });
-
-  overlay.querySelector("#leftBtn").onclick = () => {
+  overlay.querySelector("#cancelBtn").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#delBtn").onclick = () => {
     if (isNew) {
-      overlay.remove();
-      renderList();
+      if (confirm("Delete this note?")) { overlay.remove(); renderList(); }
     } else if (deleteQuickNote(idx)) {
       overlay.remove();
     }
   };
-
   overlay.querySelector("#saveBtn").onclick = () => {
     if (isNew) {
       if (ta.value.trim()) {
@@ -601,9 +602,12 @@ function openCaptureEditor(idx, isNew) {
   overlay.className = "full-editor";
   overlay.innerHTML = `
     <header>
-      <button type="button" class="btn btn-danger btn-sm" id="leftBtn">${isNew ? "Cancel" : "Delete"}</button>
+      <button type="button" class="btn btn-danger btn-sm" id="delBtn">Delete</button>
       <span style="font-size:13px;color:var(--muted);">${isNew ? "New Capture" : "Edit Capture"}</span>
-      <button type="button" class="btn btn-sm" id="saveBtn">Save</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="cancelBtn">Cancel</button>
+        <button type="button" class="btn btn-sm" id="saveBtn">Save</button>
+      </div>
     </header>
     <div class="editor-controls">
       <div class="editor-row">
@@ -618,20 +622,16 @@ function openCaptureEditor(idx, isNew) {
   const lb = overlay.querySelector("#linkBar");
   renderDetectedLinks(ta.value, lb);
   ta.focus();
+  ta.addEventListener("input", () => renderDetectedLinks(ta.value, lb));
 
-  ta.addEventListener("input", () => {
-    renderDetectedLinks(ta.value, lb);
-  });
-
-  overlay.querySelector("#leftBtn").onclick = () => {
+  overlay.querySelector("#cancelBtn").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#delBtn").onclick = () => {
     if (isNew) {
-      overlay.remove();
-      renderList();
+      if (confirm("Delete this captured item?")) { overlay.remove(); renderList(); }
     } else if (deleteCapture(idx)) {
       overlay.remove();
     }
   };
-
   overlay.querySelector("#saveBtn").onclick = () => {
     if (isNew) {
       if (ta.value.trim()) {
@@ -676,9 +676,12 @@ function openToDoEditor(idx, isNew) {
   overlay.className = "full-editor";
   overlay.innerHTML = `
     <header>
-      <button type="button" class="btn btn-ghost btn-sm" id="leftBtn">${isNew ? "Cancel" : "Done"}</button>
+      <button type="button" class="btn btn-danger btn-sm" id="compBtn">Complete</button>
       <span style="font-size:13px;color:var(--muted);">${isNew ? "New To Do" : "Edit To Do"}</span>
-      ${isNew ? `<button type="button" class="btn btn-sm" id="saveNewBtn">Save</button>` : `<button type="button" class="btn btn-ok btn-sm" id="compBtn">&#10003; Complete</button>`}
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="cancelBtn">Cancel</button>
+        <button type="button" class="btn btn-sm" id="saveBtn">Save</button>
+      </div>
     </header>
     <div class="editor-controls">
       <div class="editor-row">
@@ -703,36 +706,34 @@ function openToDoEditor(idx, isNew) {
   const refreshLinks = () => renderDetectedLinks(taskTa.value + "\n" + notesTa.value, lb);
   refreshLinks();
   taskTa.focus();
+  taskTa.addEventListener("input", refreshLinks);
+  notesTa.addEventListener("input", refreshLinks);
 
-  const recordChange = () => {
-    const cleanTask = taskTa.value.trim();
-    if (!cleanTask) return;
-    if (!isNew) db.ToDo[idx] = [cleanTask, typeSel.value, prioSel.value, "FALSE", notesTa.value];
-    db.toDoChanges = db.toDoChanges.filter(c => c.origName.toLowerCase() !== origName.toLowerCase() && c.item.toLowerCase() !== cleanTask.toLowerCase());
-    db.toDoChanges.push({ origName: origName || cleanTask, item: cleanTask, type: typeSel.value, status: prioSel.value, notes: notesTa.value });
-    saveLocal(true);
+  overlay.querySelector("#cancelBtn").onclick = () => { overlay.remove(); renderList(); };
+  overlay.querySelector("#compBtn").onclick = () => {
+    if (isNew) {
+      const name = taskTa.value.trim() || "this task";
+      if (confirm(`Complete "${name}"?`)) { overlay.remove(); renderList(); }
+    } else if (completeToDo(idx)) {
+      overlay.remove();
+    }
   };
-
-  taskTa.addEventListener("input", () => { refreshLinks(); if (!isNew) recordChange(); });
-  notesTa.addEventListener("input", () => { refreshLinks(); if (!isNew) recordChange(); });
-  typeSel.addEventListener("change", () => { if (!isNew) recordChange(); });
-  prioSel.addEventListener("change", () => { if (!isNew) recordChange(); });
-
-  overlay.querySelector("#leftBtn").onclick = () => { overlay.remove(); renderList(); };
-  if (isNew) {
-    overlay.querySelector("#saveNewBtn").onclick = () => {
-      const cleanTask = taskTa.value.trim();
-      if (cleanTask) {
+  overlay.querySelector("#saveBtn").onclick = () => {
+    const cleanTask = taskTa.value.trim();
+    if (cleanTask) {
+      if (isNew) {
         db.ToDo.unshift([cleanTask, typeSel.value, prioSel.value, "FALSE", notesTa.value]);
         db.toDoChanges.push({ origName: cleanTask, item: cleanTask, type: typeSel.value, status: prioSel.value, notes: notesTa.value });
-        saveLocal(true);
+      } else {
+        db.ToDo[idx] = [cleanTask, typeSel.value, prioSel.value, "FALSE", notesTa.value];
+        db.toDoChanges = db.toDoChanges.filter(c => c.origName.toLowerCase() !== origName.toLowerCase() && c.item.toLowerCase() !== cleanTask.toLowerCase());
+        db.toDoChanges.push({ origName: origName || cleanTask, item: cleanTask, type: typeSel.value, status: prioSel.value, notes: notesTa.value });
       }
-      overlay.remove();
-      renderList();
-    };
-  } else {
-    overlay.querySelector("#compBtn").onclick = () => { if (completeToDo(idx)) overlay.remove(); };
-  }
+      saveLocal(true);
+    }
+    overlay.remove();
+    renderList();
+  };
 }
 
 function completeToDo(idx) {
@@ -773,8 +774,6 @@ function toggleGrocery(idx) {
   const cat = String(db.Groceries[idx][2] || "").trim();
   db.grocChanges = db.grocChanges.filter(g => g.item.toLowerCase() !== item.toLowerCase());
   db.grocChanges.push({ item, checked: nextVal === "TRUE", category: cat });
-  const addIdx = db.grocAdds.findIndex(a => String(a[1] || "").trim().toLowerCase() === item.toLowerCase());
-  if (addIdx >= 0) db.grocAdds[addIdx][0] = nextVal === "TRUE";
   saveLocal(true);
   renderList();
 }
@@ -787,7 +786,6 @@ function setAllGroceries(state) {
       r[0] = state ? "TRUE" : "FALSE";
     }
   });
-  db.grocAdds.forEach(a => { a[0] = state; });
   db.grocChanges = [];
   db.grocSetAll = state;
   saveLocal(true);
@@ -827,17 +825,8 @@ function openGroceryModal() {
     const item = itemIn.value.trim();
     if (!item) return;
     const cat = (catSel.value === "__NEW__") ? newCatIn.value.trim() : catSel.value;
-    const existsIdx = db.Groceries.findIndex(r => String(r[1] || "").trim().toLowerCase() === item.toLowerCase());
-    if (existsIdx >= 0) {
-      db.Groceries[existsIdx][0] = "FALSE";
-      if (cat) db.Groceries[existsIdx][2] = cat;
-      db.grocChanges = db.grocChanges.filter(g => g.item.toLowerCase() !== item.toLowerCase());
-      db.grocChanges.push({ item, checked: false, category: db.Groceries[existsIdx][2] || "" });
-    } else {
-      db.Groceries.push(["FALSE", item, cat]);
-      db.grocAdds = db.grocAdds.filter(a => String(a[1] || "").trim().toLowerCase() !== item.toLowerCase());
-      db.grocAdds.push([false, item, cat]);
-    }
+    db.Groceries.push(["FALSE", item, cat]);
+    db.grocAdds.push(["FALSE", item, cat]);
     saveLocal(true);
     setupFilterDropdown();
     renderList();
@@ -858,41 +847,43 @@ function applyFreshData(fresh) {
   db.capUpserts.forEach(r => capMap.set(String(r[0]), r));
   db.NotesCapture = Array.from(capMap.values());
 
-  db.ToDo = (fresh.ToDo || []).filter(r => !delTDSet.has(String(r[0]).trim().toLowerCase()));
-  db.Maintenance = (fresh.Maintenance || []).map(r => {
-    const copy = [...r];
-    copy[3] = formatShortDate(copy[3]);
-    copy[4] = formatShortDate(copy[4]);
-    return copy;
+  const tdRows = (fresh.ToDo || []).filter(r => !delTDSet.has(String(r[0]).trim().toLowerCase()));
+  db.toDoChanges.forEach(ch => {
+    const idx = tdRows.findIndex(r => String(r[0]).trim().toLowerCase() === String(ch.origName || ch.item).trim().toLowerCase());
+    const updated = [ch.item, ch.type, ch.status, "FALSE", ch.notes];
+    if (idx >= 0) tdRows[idx] = updated;
+    else tdRows.unshift(updated);
   });
+  db.ToDo = tdRows;
 
-  const grocList = (fresh.Groceries || []).map(r => [...r]);
-  if (db.grocSetAll !== null && db.grocSetAll !== undefined) {
-    grocList.forEach(r => {
-      const name = String(r[1] || "").trim();
-      if (name && !name.includes("CLEAR ALL")) {
-        r[0] = db.grocSetAll ? "TRUE" : "FALSE";
-      }
+  db.Maintenance = fresh.Maintenance || [];
+
+  const grocRows = fresh.Groceries || [];
+  if (db.grocSetAll !== null) {
+    grocRows.forEach(r => {
+      if (String(r[1] || "").trim() && !String(r[1]).includes("CLEAR ALL")) r[0] = db.grocSetAll ? "TRUE" : "FALSE";
     });
   }
-  const grocMap = new Map(grocList.map(r => [String(r[1] || "").trim().toLowerCase(), r]));
-  db.grocAdds.forEach(a => {
-    const key = String(a[1] || "").trim().toLowerCase();
-    if (key && !grocMap.has(key)) {
-      grocMap.set(key, [a[0] ? "TRUE" : "FALSE", String(a[1]).trim(), String(a[2] || "").trim()]);
-    }
-  });
   db.grocChanges.forEach(ch => {
-    const key = String(ch.item || "").trim().toLowerCase();
-    if (grocMap.has(key)) {
-      grocMap.get(key)[0] = ch.checked ? "TRUE" : "FALSE";
+    const row = grocRows.find(r => String(r[1] || "").trim().toLowerCase() === ch.item.toLowerCase());
+    if (row) row[0] = ch.checked ? "TRUE" : "FALSE";
+  });
+  db.grocAdds.forEach(a => {
+    if (!grocRows.some(r => String(r[1] || "").trim().toLowerCase() === String(a[1]).trim().toLowerCase())) {
+      grocRows.push([...a]);
     }
   });
-  db.Groceries = Array.from(grocMap.values());
+  db.Groceries = grocRows;
 
   saveLocal(false);
   setupFilterDropdown();
   renderList();
+}
+
+function fetchWithTimeout(url, options = {}, ms = 15000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...options, signal: ctrl.signal }).finally(() => clearTimeout(id));
 }
 
 async function pushAndPullSync() {
@@ -912,7 +903,7 @@ async function pushAndPullSync() {
   const snapTDChg = [...db.toDoChanges];
   const snapTDDel = [...db.deletedToDoItems];
   const snapGrocChg = [...db.grocChanges];
-  const snapGrocAdds = db.grocAdds.map(a => [...a]);
+  const snapGrocAdds = [...db.grocAdds];
   const snapGrocAll = db.grocSetAll;
   const snapMaint = [...db.completedMaintItems];
 
@@ -920,7 +911,7 @@ async function pushAndPullSync() {
 
   try {
     if (hasChanges) {
-      await fetch(API_URL, {
+      await fetchWithTimeout(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
@@ -937,10 +928,10 @@ async function pushAndPullSync() {
           grocSetAll: snapGrocAll,
           completedMaintItems: snapMaint
         })
-      });
+      }, 15000);
     }
 
-    const res = await fetch(`${API_URL}?pin=${encodeURIComponent(appPin)}&action=loadAll&t=${Date.now()}`);
+    const res = await fetchWithTimeout(`${API_URL}?pin=${encodeURIComponent(appPin)}&action=loadAll`, {}, 15000);
     const fresh = await res.json();
     if (fresh && fresh.error) {
       lockApp();
@@ -954,7 +945,7 @@ async function pushAndPullSync() {
       db.toDoChanges = db.toDoChanges.filter(c => !snapTDChg.includes(c));
       db.deletedToDoItems = db.deletedToDoItems.filter(n => !snapTDDel.includes(n));
       db.grocChanges = db.grocChanges.filter(g => !snapGrocChg.includes(g));
-      db.grocAdds = db.grocAdds.filter(a => !snapGrocAdds.some(s => String(s[1]).toLowerCase() === String(a[1]).toLowerCase()));
+      db.grocAdds = db.grocAdds.filter(a => !snapGrocAdds.includes(a));
       if (db.grocSetAll === snapGrocAll) db.grocSetAll = null;
       db.completedMaintItems = db.completedMaintItems.filter(n => !snapMaint.includes(n));
 
@@ -962,7 +953,7 @@ async function pushAndPullSync() {
       st.textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
   } catch (e) {
-    st.textContent = "Offline (Saved locally)";
+    st.textContent = "Sync paused (Saved locally)";
   } finally {
     isSyncing = false;
     if (pendingResync) {
