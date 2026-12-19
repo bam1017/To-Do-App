@@ -1,5 +1,5 @@
-const CACHE_NAME = "todo-app-v25";
-const ASSETS = ["./", "./index.html", "./apple-touch-icon-v2.png"];
+const CACHE_NAME = "todo-app-cache";
+const ASSETS = ["./", "./index.html", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
@@ -14,7 +14,7 @@ self.addEventListener("activate", e => {
 });
 
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || e.request.url.includes("google.com")) return;
+  if (e.request.method !== "GET" || e.request.url.includes("https://google.com")) return;
   e.respondWith(
     fetch(e.request).then(res => {
       const copy = res.clone();
